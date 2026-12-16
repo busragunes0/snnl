@@ -152,7 +152,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
 .x svg{width:20px;height:20px}
 .msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;font-size:15px}
 .msg.me{justify-self:end;background:var(--acc);color:var(--accink);border-bottom-right-radius:6px}
-.msg.ai{justify-self:start;background:var(--surf2);border-bottom-left-radius:6px}
+.msg.bot{justify-self:start;background:var(--surf2);border-bottom-left-radius:6px}
 .chatin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .drop{border:2px dashed var(--line);border-radius:16px;min-height:150px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--mut);cursor:pointer;background:var(--surf)}
 .drop img{max-height:200px;max-width:100%;border-radius:10px}
@@ -201,6 +201,15 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
 .empty{text-align:center;padding:30px 16px;color:var(--mut);background:var(--surf);border:1px dashed var(--line);border-radius:20px}
 .outfit .th{display:grid;grid-template-columns:1fr 1fr;gap:4px;aspect-ratio:1;padding:8px}
 .outfit .th>div{background:var(--surf);border-radius:10px;display:grid;place-items:center;padding:4px;overflow:hidden}
+.wx{display:grid;gap:10px}.wxrow{display:flex;gap:10px;align-items:center}.wxrow>svg,.wxic{color:var(--acc);flex:none}
+.wxtips{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.wxth{width:58px;height:74px;background:var(--surf2);border-radius:10px;padding:4px;display:grid;place-items:center}.wxth img,.wxth svg{max-width:100%;max-height:100%;object-fit:contain}
+.wxshop{display:grid;grid-auto-flow:column;grid-auto-columns:112px;gap:8px;overflow-x:auto;padding-bottom:4px}
+.wxp{display:grid;gap:4px;border:0;background:none;padding:0;text-align:left;cursor:pointer;font-size:12px;line-height:1.25}.wxp img{width:112px;height:140px;object-fit:cover;border-radius:12px;background:var(--surf2)}.wxp span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tday{display:grid;gap:6px;padding:10px;border-radius:14px;background:var(--surf2)}
+.pack{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pack li{padding:8px 10px;border-radius:12px;background:var(--surf2)}.pack label{display:flex;gap:8px;align-items:center;cursor:pointer}.pack input{width:20px;height:20px;flex:none;accent-color:var(--acc)}.pack input:checked+span{text-decoration:line-through;opacity:.6}
+#tripPane h3 svg{vertical-align:-4px;margin-right:4px}
+#v-dolabim .sechead{flex-wrap:wrap;gap:8px}#v-dolabim .seg{overflow-x:auto;max-width:100%;scrollbar-width:none}#v-dolabim .seg button{white-space:nowrap}
 .ai-off .ai{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -234,6 +243,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
   </div>
 
   <div class="panel">
+   <div class="card wx" id="wx"></div>
    <div class="card" style="display:grid;gap:12px">
     <div class="sechead"><h3>Üzerindekiler</h3><span class="note" id="hint">Parçayı sürükleyerek yerleştir</span></div>
     <div class="on" id="onList"></div>
@@ -242,7 +252,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
      <label>Döndür <input type="range" id="sRot" min="-30" max="30" value="0"></label>
     </div>
     <div class="row">
-     <button class="btn pri ai" data-act="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Yakıştı mı? Sor</button>
+     <button class="btn pri" data-act="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Asistana sor</button>
      <button class="btn pri" data-act="realTry">Gerçekçi giydir</button>
      <button class="btn dark" data-act="buyCur">Aldım</button>
      <button class="btn" data-act="snap">Görünümü kaydet</button>
@@ -276,14 +286,14 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
 <!-- DOLABIM -->
 <section id="v-dolabim" class="view" hidden>
  <div class="sechead" style="margin-bottom:12px"><h2>Dolabım</h2>
-  <div class="seg" role="group" aria-label="Dolap bölümü"><button id="dItems" aria-pressed="true">Parçalar</button><button id="dOutfits" aria-pressed="false">Kombinlerim</button><button id="dColls" aria-pressed="false">Koleksiyonlar</button></div></div>
+  <div class="seg" role="group" aria-label="Dolap bölümü"><button id="dItems" aria-pressed="true">Parçalar</button><button id="dOutfits" aria-pressed="false">Kombinlerim</button><button id="dColls" aria-pressed="false">Koleksiyonlar</button><button id="dTrip" aria-pressed="false">Bavul</button></div></div>
  <div id="itemsPane" style="display:grid;gap:14px">
   <div class="row"><button class="btn pri" data-act="addPhoto">Fotoğrafla ekle</button><button class="btn" data-act="addLink">Linkle ekle</button></div>
   <div class="card" style="display:grid;gap:10px;background:var(--blush);border:0">
    <h3>Kombin oluştur</h3>
    <div class="chips" id="occ"></div>
    <input id="occIn" placeholder="Nereye gideceksin? Örn. cumartesi kına gecesi, rahat ama şık">
-   <div class="row"><button class="btn pri ai" data-act="aiOutfit">Kombin öner</button><button class="btn" data-act="pickMode" id="pickBtn">Kendim seçeyim</button><span class="note ai-none" id="aiNote"></span></div>
+   <div class="row"><button class="btn pri" data-act="aiOutfit">Kombin öner</button><button class="btn" data-act="pickMode" id="pickBtn">Kendim seçeyim</button><span class="note ai-none" id="aiNote"></span></div>
    <div id="sugg" style="display:grid;gap:10px"></div>
   </div>
   <div class="chips" id="itemsF"></div>
@@ -291,6 +301,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
  </div>
  <div id="outfitsPane" hidden><div class="feed" id="outfits"></div></div>
  <div id="collsPane" hidden><div class="feed" id="colls"></div></div>
+ <div id="tripPane" hidden style="display:grid;gap:14px"></div>
 </section>
 </main>
 
@@ -411,13 +422,13 @@ const MEAS=[['boy','Boy (cm)',140,200],['kilo','Kilo (kg)',35,150],['gogus','Gö
 const OCC=['Günlük','İş','Düğün / davet','Akşam yemeği','İlk buluşma','Tatil','Spor'];
 
 /* ---------- store ---------- */
-const ST={profile:{id:'profile',kind:'profile',name:'',budget:3000,m:{boy:165,kilo:60,gogus:88,bel:70,basen:96,omuz:40},skin:'#e8c4a8',hair:'#2b1d18',theme:'sys',photo:'',face:'',hairStyle:'orta',faceKP:null,tryonUrl:'',tryonKey:'',models:[],activeModel:'me'},tries:[],items:[],outfits:[],exps:[],colls:[]};
+const ST={profile:{id:'profile',kind:'profile',name:'',budget:3000,m:{boy:165,kilo:60,gogus:88,bel:70,basen:96,omuz:40},skin:'#e8c4a8',hair:'#2b1d18',theme:'sys',photo:'',face:'',hairStyle:'orta',faceKP:null,tryonUrl:'',tryonKey:'',models:[],activeModel:'me'},tries:[],items:[],outfits:[],exps:[],colls:[],trips:[]};
 if(!ST.profile.photo&&(!ST.profile.activeModel||ST.profile.activeModel==='me'))ST.profile.activeModel='um1';
-const LIST={try:'tries',item:'items',outfit:'outfits',exp:'exps',coll:'colls'};
+const LIST={try:'tries',item:'items',outfit:'outfits',exp:'exps',coll:'colls',trip:'trips'};
 const LK='aynam-v1';
 let DB=null,BASE='',ASSETS=null,AI=null,AIIMG=false;
-const all=()=>[ST.profile,...ST.tries,...ST.items,...ST.outfits,...ST.exps,...ST.colls];
-function apply(docs){ST.tries=[];ST.items=[];ST.outfits=[];ST.exps=[];ST.colls=[];for(const d of docs){if(!d||!d.kind)continue;if(d.kind==='profile')ST.profile={...ST.profile,...d,m:{...ST.profile.m,...(d.m||{})}};else if(LIST[d.kind])ST[LIST[d.kind]].push(d)}}
+const all=()=>[ST.profile,...ST.tries,...ST.items,...ST.outfits,...ST.exps,...ST.colls,...ST.trips];
+function apply(docs){ST.tries=[];ST.items=[];ST.outfits=[];ST.exps=[];ST.colls=[];ST.trips=[];for(const d of docs){if(!d||!d.kind)continue;if(d.kind==='profile')ST.profile={...ST.profile,...d,m:{...ST.profile.m,...(d.m||{})}};else if(LIST[d.kind])ST[LIST[d.kind]].push(d)}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({docs:all()}))}catch(e){}}
 try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d&&d.docs)apply(d.docs)}catch(e){}
 if(!ST.profile.photo&&(!ST.profile.activeModel||ST.profile.activeModel==='me'))ST.profile.activeModel='um1';
@@ -723,20 +734,11 @@ function ctxText(){const p=ST.profile,m=p.m;const sp=monthSpent(ym(today()));ret
 Kabinde şu an üzerinde: ${cur.length?cur.map(l=>`${l.g.name} (${l.g.cat}, renk ${l.g.color||'?'}, ${l.g.store||'mağaza yok'}, ${l.g.price?tl(l.g.price):'fiyat yok'})`).join('; '):'hiçbir şey'}.
 Deneme ışığı: ${LNAME[light]}. Bu ay alışveriş harcaması ${tl(sp)}, aylık bütçe ${tl(p.budget)}.
 Dolabındaki parçalar: ${ST.items.slice(0,40).map(i=>i.g.name+' ('+i.g.cat+')').join(', ')||'henüz yok'}.`}
-function openChat(){showModal(`<div class="sheet" role="dialog" aria-label="Stil arkadaşın"><header><div><h3>Stil arkadaşın</h3><div class="note">Denediğin kıyafetleri birlikte konuşalım</div></div><button class="x" data-act="closeModal" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
- <div class="body" id="chatBody"></div><footer><div class="chips" id="quick">${['Bu bana yakıştı mı?','Düğüne gider mi?','İş görüşmesine uygun mu?','Neyle kombinlerim?','Bu ışıkta nasıl duruyor?','Almalı mıyım, bütçem ne der?'].map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+function openChat(){showModal(`<div class="sheet" role="dialog" aria-label="Stil arkadaşın"><header><div><h3>Stil asistanın</h3><div class="note">Denediğin parçayı dolabın, bütçen ve havayla birlikte konuşalım</div></div><button class="x" data-act="closeModal" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+ <div class="body" id="chatBody"></div><footer><div class="chips" id="quick">${['Bana yakıştı mı?','Dolabımdakilerle uyumlu mu?','Bütçem açısından mantıklı mı?','Bugünkü havaya uygun mu?','Düğüne gider mi?','İş için uygun mu?'].map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
  <form class="chatin" id="chatForm"><input id="chatIn" placeholder="Bir şey sor…" aria-label="Mesaj" autocomplete="off"><button class="btn pri" type="submit">Gönder</button></form></footer></div>`);
  renderChat();$('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value.trim();if(v){$('#chatIn').value='';sendChat(v)}};$('#quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)sendChat(b.dataset.q)}}
-function renderChat(){const b=$('#chatBody');if(!b)return;b.innerHTML=chat.length?'':'<div class="msg ai">Selam! Kabinde ne denediysen görüyorum. Bir soru sor ya da aşağıdan birini seç, dürüstçe söyleyeyim.</div>';for(const m of chat){const d=document.createElement('div');d.className='msg '+(m.role==='user'?'me':'ai');d.textContent=m.content;b.appendChild(d)}b.scrollTop=b.scrollHeight}
-async function sendChat(q){if(!AI||chatBusy)return;chatBusy=true;chat.push({role:'user',content:q});renderChat();const b=$('#chatBody');const d=document.createElement('div');d.className='msg ai';d.textContent='Bakıyorum…';b.appendChild(d);b.scrollTop=b.scrollHeight;
- const prompt=`Sen "Aynam" adlı sanal kabin uygulamasındaki stil arkadaşısın. Kullanıcıyla en yakın arkadaşı gibi, samimi, sıcak ve dürüst Türkçe konuş. Kısa yaz (en fazla 5 cümle). Gerekirse nazikçe eleştir; renk, kesim, beden, ayakkabı, aksesuar ve ortama uygunluk hakkında somut öneri ver. Para konusunda gerçekçi ol. Emoji kullanma. Görsel ekliyse kabin görüntüsüdür (kıyafet fotoğrafın üzerine yaklaşık yerleştirildi, tam oturmayabilir; buna takılma, renk ve tarz uyumunu yorumla).
-${ctxText()}
-Sohbet:
-${chat.slice(-10).map(m=>(m.role==='user'?'Kullanıcı: ':'Sen: ')+m.content).join('\n')}
-Sadece senin bir sonraki cevabını yaz.`;
- let imgs;if(AIIMG&&cur.length){try{const s=await makeSnap();if(s)imgs=[s]}catch(e){}}
- try{const r=await AI(prompt,{cache:false,images:imgs,onText:({text})=>{d.textContent=text}});d.textContent=r.text;chat.push({role:'assistant',content:r.text})}catch(e){d.textContent=e&&e.code==='rate_limited'?'Biraz yoğunum, birkaç dakika sonra tekrar sor.':'Şu an cevap veremedim. Tekrar dener misin?';chat.pop()}
- chatBusy=false}
+function renderChat(){const b=$('#chatBody');if(!b)return;b.innerHTML=chat.length?'':'<div class="msg bot">Selam! Kabinde ne denediysen görüyorum. Yakıştı mı, dolabındakilerle kaç kombin çıkar, bütçene uygun mu, havaya göre olur mu, hepsini konuşabiliriz. Bir soru yaz ya da aşağıdan birini seç.</div>';for(const m of chat){const d=document.createElement('div');d.className='msg '+(m.role==='user'?'me':'bot');d.textContent=m.content;b.appendChild(d)}b.scrollTop=b.scrollHeight}
 
 /* ---------- realistic try-on ---------- */
 async function toB64(src,max,flat){const im=await loadImg(src);const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');if(flat){x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9).split(',')[1]}
@@ -820,7 +822,7 @@ function renderTries(){const all=[...ST.tries].sort((a,b)=>String(b.date).locale
 /* ---------- DOLABIM ---------- */
 let dTab='items',itemsF='Hepsi',pick=null,occSel='Günlük',sugg=[];
 function itemCard(i,ac){const g=i.g,cpw=i.price?i.price/Math.max(1,i.wears||0):0;return`<div class="gcard${pick&&pick.has(i.id)?' selme':''}" ${pick?`data-pick="${i.id}"`:''}><div class="th">${pick?'':saveBtn('item:'+i.id)}${garHTML(g,1)}</div><div class="bd"><div class="nm">${esc(g.name)}</div><div class="meta"><span>${esc(g.cat)}</span><b>${i.price?tl(i.price):''}</b></div><div class="note">${i.wears||0} kez giyildi${i.price?' · giyim başı '+tl(cpw):''}</div>${ac&&!pick?`<div class="acts"><button class="btn sm" data-wear="${i.id}">Giydim</button><button class="btn sm pri" data-tryitem="${i.id}">Dene</button><button class="btn sm danger" data-delitem="${i.id}">Sil</button></div>`:''}</div></div>`}
-function renderDolap(){$('#dColls').setAttribute('aria-pressed',dTab==='colls');$('#collsPane').hidden=dTab!=='colls';if(dTab==='colls')renderColls();$('#dItems').setAttribute('aria-pressed',dTab==='items');$('#dOutfits').setAttribute('aria-pressed',dTab==='outfits');$('#itemsPane').hidden=dTab!=='items';$('#outfitsPane').hidden=dTab!=='outfits';
+function renderDolap(){$('#dTrip').setAttribute('aria-pressed',dTab==='trip');$('#tripPane').hidden=dTab!=='trip';if(dTab==='trip'&&!$('#tripTxt'))tripForm();else if(dTab==='trip')renderTrips();$('#dColls').setAttribute('aria-pressed',dTab==='colls');$('#collsPane').hidden=dTab!=='colls';if(dTab==='colls')renderColls();$('#dItems').setAttribute('aria-pressed',dTab==='items');$('#dOutfits').setAttribute('aria-pressed',dTab==='outfits');$('#itemsPane').hidden=dTab!=='items';$('#outfitsPane').hidden=dTab!=='outfits';
  $('#occ').innerHTML=OCC.map(o=>`<button class="chip" data-occ="${esc(o)}" aria-pressed="${o===occSel}">${esc(o)}</button>`).join('');
  $('#aiNote').textContent=AI?'':'';
  const cats=['Hepsi',...CATS.filter(c=>ST.items.some(i=>i.g.cat===c))];$('#itemsF').innerHTML=cats.map(c=>`<button class="chip" data-itemsf="${esc(c)}" aria-pressed="${c===itemsF}">${esc(c)}</button>`).join('');
@@ -838,7 +840,7 @@ ${inv}`);
   sugg=(v&&v.kombinler||[]).map(k=>({ad:String(k.ad||'Kombin').slice(0,60),ids:(k.parcalar||[]).filter(id=>ST.items.some(i=>i.id===id)),neden:String(k.neden||'').slice(0,300),eksik:String(k.eksik||'').slice(0,120),occ})).filter(k=>k.ids.length)}
  catch(e){sugg=[ruleOutfit(occ)].filter(Boolean)}
  if(!sugg.length)toast('Bu dolapla kombin çıkaramadım');b.disabled=false;b.textContent='Kombin öner';renderDolap()}
-function ruleOutfit(occ){const by=c=>ST.items.filter(i=>i.g.cat===c);const r=a=>a[Math.floor(Math.random()*a.length)];const ids=[];const d=by('Elbise');if(d.length&&Math.random()<.5)ids.push(r(d).id);else{if(by('Üst').length)ids.push(r(by('Üst')).id);if(by('Alt').length)ids.push(r(by('Alt')).id)}['Dış giyim','Ayakkabı','Aksesuar'].forEach(c=>{if(by(c).length)ids.push(r(by(c)).id)});return ids.length?{ad:occ+' kombini',ids,neden:'Dolabındaki parçalardan dengeli bir üst-alt eşleşmesi.',eksik:'',occ}:null}
+function ruleOutfit(occ){const w=typeof wxNow==='function'?wxNow():null;const want=/İş|Düğün|Akşam|buluşma/.test(occ)?'sik':occ==='Spor'?'spor':'';const sc=g=>(want&&styleOf(g)===want?1.2:0)+(w?wxOk(g,w):1)+Math.random()*.8;const by=c=>ST.items.filter(i=>i.g.cat===c).map(i=>({i,s:sc(i.g)})).sort((a,b)=>b.s-a.s).map(x=>x.i);const ids=[];const d=by('Elbise');let base=null;if(d.length&&(want==='sik'||Math.random()<.4)){base=d[0];ids.push(base.id)}else{const t=by('Üst')[0];if(t){ids.push(t.id);base=t}const b=by('Alt').sort((x,y)=>colorScore(t&&t.g.color,y.g.color)-colorScore(t&&t.g.color,x.g.color))[0];if(b)ids.push(b.id)}const cold=w&&w.F<=14;['Dış giyim','Ayakkabı','Aksesuar'].forEach(c=>{if(c==='Dış giyim'&&w&&!cold)return;const x=by(c)[0];if(x)ids.push(x.id)});return ids.length?{ad:occ+' kombini',ids,neden:(w?`Bugün ${w.T}° için seçtim. `:'')+'Renkleri birbirini tamamlayan parçaları eşleştirdim.',eksik:'',occ}:null}
 function tryIds(ids){ids.map(id=>ST.items.find(x=>x.id===id)).filter(Boolean).forEach(i=>tryOn(i.g,1));go('kabin');toast('Kombin kabinde')}
 
 /* ---------- FINANS ---------- */
@@ -948,11 +950,185 @@ document.addEventListener('click',async e=>{const t=e.target;const A=t.closest('
  if(v=d('data-delexp')){const x=ST.exps.find(y=>y.id===v);if(x)await del(x);renderFin();return}
 });
 $('#menuBtn').onclick=openDrawer;
-$('#dItems').onclick=()=>{dTab='items';renderDolap()};$('#dColls').onclick=()=>{dTab='colls';renderDolap()};$('#dOutfits').onclick=()=>{dTab='outfits';renderDolap()};
+$('#dItems').onclick=()=>{dTab='items';renderDolap()};$('#dColls').onclick=()=>{dTab='colls';renderDolap()};$('#dOutfits').onclick=()=>{dTab='outfits';renderDolap()};$('#dTrip').onclick=()=>{dTab='trip';renderDolap()};
 $('#linkForm').onsubmit=e=>{e.preventDefault();const v=$('#linkIn').value.trim();if(!parseLink(v)){toast('Geçerli bir ürün linki yapıştır');return}linkFlow(v);$('#linkIn').value=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').innerHTML)closeModal();else closeDrawer()}});
 
-function renderAll(){applyTheme();renderBase();renderLayers();renderLights();renderFeed();renderTries();renderDolap();renderFin()}
+
+/* ---------- ORTAK: renk, tarz, metin ---------- */
+const trn=s=>String(s||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[̀-ͯ]/g,'');
+function hsl(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return null;const n=parseInt(m[1],16);let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return{h,s,l}}
+function colorName(hex){const c=hsl(hex);if(!c)return'';const{h,s,l}=c;if(l<.14)return'siyah';if(l>.9&&s<.5)return s<.25?'beyaz':'krem';if(s<.12)return l<.4?'antrasit':l<.7?'gri':'açık gri';if(h>=18&&h<50&&s<.5)return l<.35?'kahverengi':l<.65?'camel':'bej';if(h<12||h>=345)return l<.32?'bordo':l>.72?'pudra pembe':'kırmızı';if(h<40)return l<.35?'kahverengi':'turuncu';if(h<65)return l<.4?'haki':'sarı';if(h<160)return l<.3?'koyu yeşil':h<95?'haki yeşil':'yeşil';if(h<200)return'turkuaz';if(h<250)return l<.3?'lacivert':l>.7?'bebek mavisi':'mavi';if(h<290)return l<.35?'mürdüm':'mor';return l>.7?'pembe':'fuşya'}
+function isNeutral(hex){const c=hsl(hex);if(!c)return true;const n=colorName(hex);return c.s<.14||c.l<.16||c.l>.9||['bej','camel','kahverengi','krem','lacivert','haki'].includes(n)}
+function colorScore(a,b){if(!a||!b)return 1;if(isNeutral(a)||isNeutral(b))return 2;const x=hsl(a),y=hsl(b);let d=Math.abs(x.h-y.h);d=Math.min(d,360-d);if(d<25)return 1.5;if(d>150)return 1.2;if(d>60&&d<120)return -.5;return .5}
+function warmth(hex){const c=hsl(hex);if(!c||c.s<.12)return 0;return(c.h<70||c.h>330)?1:(c.h>160&&c.h<300?-1:0)}
+const SPOR=/spor|esofman|sneaker|tisort|t-shirt|hoodie|sweat|tayt|legging|polo|jogger|kapson|basic|basik|jean|denim|kargo|sort/;
+const SIK=/blazer|gomlek|elbise|saten|ipek|kumas|topuklu|stiletto|abiye|kruvaze|dantel|korse|sifon|tul|kadife|pilili|midi|maxi|kemerli|takim|oxford|loafer|babet/;
+const ACIK=/askili|kolsuz|crop|mini|sort|straples|bustiyer|korse|transparan|tul|fileli|halter|boyundan|dekolte|sirt detay/;
+const KALIN=/kazak|triko|kadife|kase|yun|polar|mont|kaban|bot|kalin|uzun kollu|sweat|hirka|deri/;
+function styleOf(g){const n=trn(g.name);if(SPOR.test(n))return'spor';if(SIK.test(n)||g.cat==='Elbise')return'sik';return'gunluk'}
+function slotPair(s){return s==='top'?['bottom','outer','shoe','acc']:s==='bottom'?['top','outer','shoe','acc']:s==='dress'?['outer','shoe','acc']:s==='outer'?['top','bottom','dress']:['top','bottom','dress']}
+const fmtD=d=>d.getDate()+' '+['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'][d.getMonth()];
+const ICO={sun:'<path d="M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4"/><circle cx="12" cy="12" r="4"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/>',rain:'<path d="M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 6a4.5 4.5 0 0 0 1 9zM8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',snow:'<path d="M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5a4.5 4.5 0 0 0 1 9zM8 18h.01M12 20h.01M16 18h.01"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',bag:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/>'};
+const svgI=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+
+/* ---------- HAVA DURUMU ---------- */
+const WXC=c=>c===0?['Açık','sun']:c<=2?['Parçalı bulutlu','sun']:c===3?['Bulutlu','cloud']:c<=48?['Sisli','cloud']:c<=57?['Çiseleme','rain']:c<=67?['Yağmurlu','rain']:c<=77?['Karlı','snow']:c<=82?['Sağanak','rain']:c<=86?['Kar sağanağı','snow']:['Gök gürültülü','rain'];
+let WX=null,wxBusy=false;
+async function getJSON(u,ms=15000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function wxLoad(lat,lon,city){wxBusy=true;renderWx();try{const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&forecast_days=2&timezone=auto`);
+  if(!city){try{const g=await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=tr`,8000);city=g.city||g.locality||g.principalSubdivision||''}catch(e){city=''}}
+  WX={lat,lon,city,j,at:Date.now()};const L=ST.profile.loc||{};if(city&&L.city!==city){ST.profile.loc={lat:+lat.toFixed(3),lon:+lon.toFixed(3),city};saveProfile()}}
+ catch(e){WX={err:1}}wxBusy=false;renderWx()}
+function askLocation(){if(!navigator.geolocation){openCityAsk();return}wxBusy=true;renderWx();navigator.geolocation.getCurrentPosition(p=>{ST.profile.loc={lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),city:''};ST.profile.locAsk='ok';saveProfile();wxLoad(p.coords.latitude,p.coords.longitude)},()=>{wxBusy=false;ST.profile.locAsk='denied';saveProfile();renderWx();toast('Konum izni verilmedi. İstersen şehrini yazabilirsin.')},{timeout:15000,maximumAge:3600e3})}
+async function geocode(name){const q=String(name||'').trim();if(!q)return null;const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=tr&format=json`);const r=j.results&&j.results[0];return r?{lat:r.latitude,lon:r.longitude,city:r.name,country:r.country||'',cc:r.country_code||''}:null}
+function openCityAsk(){showModal(`<div class="sheet" role="dialog" aria-label="Şehir"><header><h3>Hangi şehirdesin?</h3>${X}</header><form class="body" id="cityForm"><input id="cityIn" placeholder="Örn. İstanbul" required aria-label="Şehir"></form><footer><button class="btn pri" form="cityForm" type="submit">Havayı getir</button></footer></div>`);$('#cityIn').focus();
+ $('#cityForm').onsubmit=async e=>{e.preventDefault();try{const g=await geocode($('#cityIn').value);if(!g){toast('Bu şehri bulamadım');return}closeModal();ST.profile.loc={lat:g.lat,lon:g.lon,city:g.city};ST.profile.locAsk='ok';saveProfile();wxLoad(g.lat,g.lon,g.city)}catch(e){toast('Hava durumu alınamadı')}}}
+function wxNow(){if(!WX||!WX.j)return null;const j=WX.j,c=j.current,d=j.daily,h=j.hourly;const nowH=new Date(c.time).getHours();const td=(c.time||'').slice(0,10);
+ const hrs=h.time.map((t,i)=>({t,h:+t.slice(11,13),day:t.slice(0,10),T:h.temperature_2m[i],p:h.precipitation_probability[i],c:h.weather_code[i]})).filter(x=>x.day===td&&x.h>=nowH);
+ const rain=hrs.find(x=>x.p>=50&&x.c>=51)||hrs.find(x=>x.p>=60);const eve=hrs.filter(x=>x.h>=18&&x.h<=22);const eveT=eve.length?Math.min(...eve.map(x=>x.T)):null;
+ return{T:Math.round(c.temperature_2m),F:Math.round(c.apparent_temperature),code:c.weather_code,wind:c.wind_speed_10m,max:Math.round(d.temperature_2m_max[0]),min:Math.round(d.temperature_2m_min[0]),pmax:d.precipitation_probability_max[0],uv:d.uv_index_max[0],rain,eveT:eveT==null?null:Math.round(eveT),wet:c.precipitation>0||(c.weather_code>=51&&c.weather_code<=82)}}
+function wxTips(w){const t=[];if(!w)return t;const snow=w.code>=71&&w.code<=86;
+ if(w.F<=3)t.push(`Hava çok soğuk, hissedilen ${w.F}°. Kalın bir mont ya da kaban, atkı ve bot iyi olur.`);else if(w.F<=11)t.push(`Hava soğuk, hissedilen ${w.F}°. İstersen ceketini ya da montunu al.`);else if(w.F<=17)t.push(`Hava serin (${w.T}°). Üstüne ince bir ceket ya da hırka al.`);else if(w.F>=29)t.push(`Hava sıcak (${w.T}°). İnce, açık renkli ve nefes alan kumaşlar seç.`);
+ if(w.eveT!=null&&w.T-w.eveT>=5&&w.F>11)t.push(`Akşam ${w.eveT}°'ye düşüyor, dönüşte üşümemek için yanına bir hırka al.`);
+ if(w.wet&&!snow)t.push('Şu an yağmur yağıyor, şemsiyeni unutma ve süet ayakkabı giyme.');else if(w.rain)t.push(`Bugün saat ${String(w.rain.h).padStart(2,'0')}:00 civarı yağış bekleniyor (%${w.rain.p}). Şemsiyeni unutma.`);
+ if(snow)t.push('Kar var, kaymayan tabanlı bot giy.');if(w.wind>=30)t.push('Rüzgâr sert esiyor, uçuşan etek yerine pantolon daha rahat olur.');if(w.uv>=6&&w.code<=2)t.push('Güneş güçlü, güneş gözlüğünü al.');
+ if(!t.length)t.push(`Hava ${w.T}° ve ılık, rahat ettiğin bir kombin yeter.`);return t}
+function wxOk(g,w){if(!w)return 1;const n=trn(g.name);let s=1;if(w.F<=12){if(ACIK.test(n))s-=1.5;if(g.cat==='Elbise'&&!/uzun kol|kazak|triko|kadife|yun/.test(n))s-=.8;if(KALIN.test(n))s+=1;if(g.cat==='Dış giyim')s+=1.5}if(w.F>=27){if(KALIN.test(n))s-=1.5;if(ACIK.test(n)||/keten|pamuk/.test(n))s+=.8;if(g.cat==='Dış giyim')s-=1}if((w.wet||w.rain)&&/suet|saten|ipek/.test(n))s-=.7;return s}
+function wxOutfit(w){const occ=w&&w.F<=12;const own=ST.items.map(i=>({i,g:i.g,s:wxOk(i.g,w)})).filter(x=>x.s>0);const pick=slot=>own.filter(x=>SLOT[x.g.cat]===slot).sort((a,b)=>b.s-a.s)[0];
+ const out=[];if(own.length>=2){const t=pick('top'),b=pick('bottom'),d=pick('dress');if(t&&b){out.push(t,b)}else if(d)out.push(d);else if(t)out.push(t);if(occ){const o=pick('outer');if(o)out.push(o)}const sh=pick('shoe');if(sh)out.push(sh)}
+ const shop=FEED.filter(f=>f.photo).map(f=>({f,s:wxOk(f,w)+Math.random()*.6})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.f);return{own:out.map(x=>x.i),shop}}
+function renderWx(){const el=$('#wx');if(!el)return;const L=ST.profile.loc;
+ if(wxBusy){el.innerHTML=`<div class="wxrow">${svgI('pin')}<span>Hava durumuna bakıyorum…</span></div>`;return}
+ if(!WX||WX.err||!WX.j){if(L&&L.lat&&!WX){wxLoad(L.lat,L.lon,L.city);return}
+  el.innerHTML=`<div class="wxrow">${svgI('pin')}<div style="flex:1"><strong>Bugün ne giysem?</strong><div class="note">${WX&&WX.err?'Hava durumu şu an alınamadı.':'Konumuna izin verirsen günün havasına göre kombin önereyim, yağmur varsa haber vereyim.'}</div></div></div><div class="row"><button class="btn sm pri" data-wx="loc">${WX&&WX.err?'Tekrar dene':'Konumumu kullan'}</button><button class="btn sm" data-wx="city">Şehir yaz</button>${ST.profile.locAsk==='later'?'':'<button class="btn sm ghost" data-wx="later">Şimdi değil</button>'}</div>`;if(ST.profile.locAsk==='later'&&!WX)el.innerHTML=`<button class="btn sm" data-wx="loc">${svgI('pin',16)} Havaya göre öneri al</button>`;return}
+ const w=wxNow();const [nm,ic]=WXC(w.code);const tips=wxTips(w);const o=wxOutfit(w);
+ el.innerHTML=`<div class="wxrow"><span class="wxic">${svgI(ic,30)}</span><div style="flex:1"><strong>${esc(WX.city||'Bulunduğun yer')} · ${w.T}°</strong><div class="note">${nm} · hissedilen ${w.F}° · en düşük ${w.min}°, en yüksek ${w.max}°</div></div><button class="btn sm ghost" data-wx="refresh" aria-label="Yenile">Yenile</button></div>
+ <ul class="wxtips">${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ ${o.own.length?`<div><div class="note" style="margin-bottom:6px">Dolabından bugün için:</div><div class="chips">${o.own.map(i=>`<div class="wxth" title="${esc(i.g.name)}">${garHTML(i.g,1)}</div>`).join('')}<button class="btn sm pri" data-wx="tryown">Kabinde dene</button></div></div>`:''}
+ ${o.shop.length?`<div><div class="note" style="margin-bottom:6px">${o.own.length?'Mağazalardan da bakabilirsin:':'Bugünün havasına uygun parçalar:'}</div><div class="wxshop">${o.shop.map(f=>`<button class="wxp" data-tryfeed="${f.id}" title="${esc(f.name)}"><img src="${esc(f.photo)}" alt="${esc(f.name)}" loading="lazy"><span>${esc(f.name)}</span></button>`).join('')}</div></div>`:''}`;
+ el._own=o.own.map(i=>i.id)}
+
+/* ---------- ASİSTAN ---------- */
+function curMain(){return cur.length?cur[cur.length-1].g:null}
+function matchesFor(g){const pairs=slotPair(slotOf(g));return ST.items.filter(i=>i.g.id!==g.id&&pairs.includes(SLOT[i.g.cat])).map(i=>{let s=colorScore(g.color,i.g.color);const a=styleOf(g),b=styleOf(i.g);if(a===b)s+=.6;else if(a==='sik'&&b==='spor'||a==='spor'&&b==='sik')s-=.4;return{i,s}}).filter(x=>x.s>.4).sort((a,b)=>b.s-a.s)}
+function facts(){const g=curMain();const p=ST.profile,bud=+p.budget||0,sp=monthSpent(ym(today()));const w=wxNow();if(!g)return{g:null,bud,sp,w};
+ const m=matchesFor(g);const by=s=>m.filter(x=>SLOT[x.i.g.cat]===s);const sl=slotOf(g);let combos=0;
+ if(sl==='top')combos=by('bottom').length*Math.max(1,by('shoe').length);else if(sl==='bottom')combos=by('top').length*Math.max(1,by('shoe').length);else if(sl==='dress')combos=Math.max(by('outer').length,1)*Math.max(by('shoe').length,1)*(by('outer').length||by('shoe').length?1:0);else combos=by('top').length+by('dress').length;
+ const same=ST.items.filter(i=>i.g.cat===g.cat);const dup=same.filter(i=>i.g.color&&g.color&&colorName(i.g.color)===colorName(g.color));
+ return{g,m,combos,same,dup,bud,sp,price:+g.price||0,w,size:sizeFor(p.m),style:styleOf(g),cname:colorName(g.color)}}
+function intentOf(q){const n=trn(q);const r=[];if(/yakis|olmus|nasil dur|guzel mi|iyi mi|begen|uydu mu|bana uygun/.test(n))r.push('fit');if(/dolab|kombin|neyle|ne ile|uyum|eslestir|parca/.test(n))r.push('wardrobe');if(/butce|para|fiyat|pahali|almali|mantikli|alsam|harca|ucuz|deger/.test(n))r.push('budget');if(/hava|yagmur|soguk|sicak|bugun|kar\b|semsiye|ceket/.test(n))r.push('weather');const occ=OCC.find(o=>new RegExp('(^|[^a-z])'+trn(o).split(/[ /]/)[0]+'([^a-z]|$)').test(n))||(/dugun|nisan|kina|davet/.test(n)?'Düğün / davet':/(^|[^a-z])(is|ise|iste)([^a-z]|$)|ofis|toplanti|mulakat|gorusme/.test(n)?'İş':/bulusma|date|randevu/.test(n)?'İlk buluşma':/tatil|plaj|deniz/.test(n)?'Tatil':/spor|salon|kosu/.test(n)?'Spor':/aksam|yemek/.test(n)?'Akşam yemeği':'');if(occ)r.push('occ:'+occ);if(/isik/.test(n))r.push('light');return r.length?r:['fit','wardrobe','budget']}
+function ansFit(F){const g=F.g,p=ST.profile;const sw=warmth(p.skin),gw=warmth(g.color);const out=[];const nm=(F.cname&&!trn(g.name).includes(trn(F.cname))?F.cname+' ':'')+g.name.toLocaleLowerCase('tr');
+ if(isNeutral(g.color))out.push(`Bu ${nm} nötr bir ton, ten rengini bastırmaz, rahatça taşırsın.`);else if(sw&&gw&&sw===gw)out.push(`Bu ${F.cname} ton cildinin ${sw>0?'sıcak':'soğuk'} alt tonuyla uyumlu, yüzünü aydınlatır.`);else if(sw&&gw)out.push(`${F.cname[0].toLocaleUpperCase('tr')+F.cname.slice(1)} biraz ${gw>0?'sıcak':'soğuk'} bir renk. Yüzüne yakın kullanacaksan küpe ya da ruj gibi ${sw>0?'sıcak':'soğuk'} tonlu bir detayla dengelersin.`);else out.push(`Rengi canlı ve dikkat çekici, sade parçalarla giyersen öne çıkar.`);
+ out.push(`Ölçülerine göre bedenin ${F.size} çıkıyor; ${g.cat==='Alt'||g.cat==='Elbise'?'basen ölçüne göre bir beden büyüğünü de denemeni öneririm.':'omuz dikişinin tam omzunda bitmesine dikkat et.'}`);
+ if(F.style==='sik')out.push('Şık bir parça, düz ve sade ayakkabıyla daha da güzel durur.');else if(F.style==='spor')out.push('Rahat, günlük bir parça; beyaz spor ayakkabıyla tam oturur.');return out}
+function ansWard(F){const out=[];if(!ST.items.length)return['Dolabın henüz boş, o yüzden uyumu ölçemiyorum. Dolabım sekmesinden birkaç parçanı eklersen hangileriyle giyebileceğini söylerim.'];
+ if(!F.m.length)return[`Dolabındaki parçalarla pek eşleşmiyor; bunu giymek için büyük ihtimalle yeni bir ${slotOf(F.g)==='top'?'alt':slotOf(F.g)==='bottom'?'üst':'parça'} alman gerekir. Bu, alışverişi pahalılaştırır.`];
+ const cn=g=>{const c=colorName(g.color);return(c&&!trn(g.name).includes(trn(c))?c+' ':'')+g.name.toLocaleLowerCase('tr')};const top=F.m.slice(0,3).map(x=>cn(x.i.g));out.push(`Dolabında buna uyan ${F.m.length} parça var. En iyi gidenler: ${top.join(', ')}.`);
+ if(F.combos>1)out.push(`Bunlarla en az ${F.combos} farklı kombin çıkar, bu iyi bir oran.`);else out.push('Şimdilik tek bir kombin çıkıyor, çok sık giyemeyebilirsin.');
+ if(F.dup.length)out.push(`Dikkat: dolabında zaten ${F.dup.length} tane ${F.cname} ${F.g.cat.toLocaleLowerCase('tr')} var, buna benzer.`);return out}
+function ansBud(F){const out=[];if(!F.price)return['Bu parçanın fiyatını bilmiyorum, fiyatı yazarsan bütçene göre hesaplarım.'];
+ if(F.bud){const left=F.bud-F.sp,pct=Math.round(F.price/F.bud*100);if(F.price>left)out.push(`${tl(F.price)} bu ayki kalan bütçeni (${tl(Math.max(0,left))}) aşıyor. Bence gelecek ayı bekle ya da indirimi takip et.`);else out.push(`${tl(F.price)}, aylık bütçenin yaklaşık %${pct} kadarı. Alırsan bu ay ${tl(Math.max(0,left-F.price))} kalır.`)}else out.push('Hesabım panelinden aylık bütçeni girersen bütçe etkisini de hesaplarım.');
+ const wears=Math.max(3,(F.combos||1)*4);out.push(`Bunu ${wears} kez giyersen giyim başı ${tl(Math.round(F.price/wears))} eder${F.price/wears>250?', biraz yüksek':', mantıklı'}.`);
+ if(F.dup.length)out.push('Benzeri dolabında olduğu için bence şart değil.');else if(F.m&&F.m.length>=2&&F.bud&&F.price<=F.bud-F.sp)out.push('Dolabınla iyi anlaştığı için alırsan pişman olmazsın; yine de 48 saat bekleyip hâlâ istiyorsan al.');else out.push('Emin değilsen 48 saat bekle; hâlâ aklındaysa gerçekten istiyorsun demektir.');return out}
+function ansWx(F){const w=F.w;if(!w)return['Bugünün havasını bilmiyorum. Kabindeki "Konumumu kullan" düğmesine basarsan havaya göre de yorum yaparım.'];const n=trn(F.g.name);const out=[`Bugün ${w.T}° (hissedilen ${w.F}°).`];
+ if(w.F<=12&&ACIK.test(n))out.push('Bu parça bugün için fazla açık, üstüne mutlaka bir ceket ya da kalın hırka al.');else if(w.F<=12)out.push(F.g.cat==='Dış giyim'?'Bugün için tam yerinde bir parça.':'Bugün tek başına hafif kalır, üstüne ceket al.');else if(w.F>=28&&KALIN.test(n))out.push('Bu kumaş bugün için sıcak kaçabilir.');else out.push('Bugünkü havaya uygun.');
+ if(w.rain||w.wet)out.push('Yağmur bekleniyor, şemsiyeni unutma.');return out}
+function ansOcc(F,occ){const n=trn(F.g.name),st=F.style;const ok={'Düğün / davet':st==='sik'&&!/tisort|jean|denim|sweat/.test(n),'İş':!ACIK.test(n)&&!/tisort|sweat|sort|mini/.test(n),'İlk buluşma':st!=='spor','Akşam yemeği':st!=='spor','Tatil':true,'Spor':st==='spor','Günlük':true}[occ];
+ const tip={'Düğün / davet':'Topuklu ayakkabı ve küçük bir çantayla tamamla.','İş':'Düz bir pantolon ya da blazer ile ciddi bir görünüm yakalarsın.','İlk buluşma':'Rahat edeceğin bir ayakkabı seç, kendini iyi hissetmen en önemlisi.','Akşam yemeği':'Akşam için bir takı ekle.','Tatil':'Bavulda az yer kaplayan, kırışmayan parçalar seç.','Spor':'Nefes alan kumaşlar seç.','Günlük':'Rahat bir ayakkabıyla tamamla.'}[occ]||'';
+ const alt={'Düğün / davet':'Saten ya da şifon bir elbise, topuklu ayakkabı ve küçük bir çanta daha yerinde olur.','İş':'Gömlek, blazer ve düz kesim pantolon daha doğru bir seçim.','İlk buluşma':'Biraz daha özenli bir üst ya da elbise seç.','Akşam yemeği':'Daha şık bir üst ya da elbise seç.','Spor':'Esnek, nefes alan spor kıyafetleri seç.'}[occ]||'';return[ok?`${occ} için uygun bir seçim. ${tip}`:`${occ} için bence pek uygun değil${st==='spor'?', fazla spor kalıyor':ACIK.test(n)?', biraz fazla açık':''}. ${alt}`]}
+function localReply(q){const F=facts();if(!F.g)return'Kabinde şu an üzerinde bir şey yok. Bir kıyafeti "Dene" ile giydir, sonra bana sor; dolabınla uyumuna ve bütçene göre dürüstçe söyleyeyim.';
+ const it=intentOf(q);let out=[];for(const k of it){if(k==='fit')out.push(...ansFit(F));else if(k==='wardrobe')out.push(...ansWard(F));else if(k==='budget')out.push(...ansBud(F));else if(k==='weather')out.push(...ansWx(F));else if(k.startsWith('occ:'))out.push(...ansOcc(F,k.slice(4)));else if(k==='light')out.push(`Şu an ${LNAME[light].toLocaleLowerCase('tr')} ile bakıyorsun. Alttaki ışık seçenekleriyle farklı ortamlarda nasıl durduğuna bakabilirsin.`)}
+ if(it.length>=3)out=out.filter((x,i)=>i<2||!/beden|ayakkabı/.test(x));return out.join(' ')}
+function factText(){const F=facts();if(!F.g)return'';return`Uyum analizi: ${F.g.name} rengi ${F.cname||'?'}, tarzı ${F.style}. Dolapta uyan parçalar: ${F.m.slice(0,5).map(x=>x.i.g.name).join(', ')||'yok'}; tahmini kombin sayısı ${F.combos}. Benzer parça sayısı ${F.dup.length}. ${F.w?`Bugün hava ${F.w.T}°, hissedilen ${F.w.F}°${F.w.rain?', yağış bekleniyor':''}.`:''} Kalan aylık bütçe ${tl(Math.max(0,F.bud-F.sp))}.`}
+let polUntil=0;
+async function freeLLM(prompt){if(Date.now()<polUntil)throw new Error('cooldown');const c=new AbortController();const t=setTimeout(()=>c.abort(),20000);try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',signal:c.signal,headers:{'content-type':'application/json'},body:JSON.stringify({model:'openai-fast',messages:[{role:'user',content:prompt}]})});const j=await r.json().catch(()=>null);const tx=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!r.ok||!tx){polUntil=Date.now()+(r.status===402?50e3:300e3);throw new Error('llm '+r.status)}polUntil=Date.now()+46e3;return String(tx).trim()}finally{clearTimeout(t)}}
+async function sendChat(q){if(chatBusy)return;chatBusy=true;chat.push({role:'user',content:q});renderChat();const b=$('#chatBody');const d=document.createElement('div');d.className='msg bot';d.textContent='Bakıyorum…';b.appendChild(d);b.scrollTop=b.scrollHeight;
+ const prompt=`Sen "Aynam" adlı sanal kabin uygulamasındaki stil asistanısın. Kullanıcıyla en yakın arkadaşı gibi, samimi, sıcak ve dürüst Türkçe konuş. Kısa yaz (en fazla 5 cümle). Gerekirse nazikçe eleştir; renk, kesim, beden, dolaptaki parçalarla uyum, bütçe ve havaya uygunluk hakkında somut öneri ver. Para konusunda gerçekçi ol. Emoji kullanma.
+${ctxText()}
+${factText()}
+Sohbet:
+${chat.slice(-10).map(m=>(m.role==='user'?'Kullanıcı: ':'Sen: ')+m.content).join('\n')}
+Sadece senin bir sonraki cevabını yaz.`;
+ let text='';
+ if(AI){try{let imgs;if(AIIMG&&cur.length){try{const s=await makeSnap();if(s)imgs=[s]}catch(e){}}const r=await AI(prompt,{cache:false,images:imgs,onText:({text})=>{d.textContent=text}});text=r.text}catch(e){}}
+ if(!text&&curMain()){try{text=await freeLLM(prompt)}catch(e){}}
+ if(!text)text=localReply(q);d.textContent=text;chat.push({role:'assistant',content:text});chatBusy=false;b.scrollTop=b.scrollHeight}
+
+/* ---------- BAVUL ---------- */
+const TRM=['ocak','subat','mart','nisan','mayis','haziran','temmuz','agustos','eylul','ekim','kasim','aralik'];
+const NUMW={bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,yedi:7,sekiz:8,dokuz:9,on:10,yarim:.5};
+const DEST={ispanya:['Madrid',40.42,-3.70,'ES'],italya:['Roma',41.90,12.50,'IT'],fransa:['Paris',48.86,2.35,'FR'],almanya:['Berlin',52.52,13.40,'DE'],hollanda:['Amsterdam',52.37,4.90,'NL'],ingiltere:['Londra',51.51,-0.13,'GB'],londra:['Londra',51.51,-0.13,'GB'],yunanistan:['Atina',37.98,23.73,'GR'],portekiz:['Lizbon',38.72,-9.14,'PT'],avusturya:['Viyana',48.21,16.37,'AT'],cekya:['Prag',50.08,14.44,'CZ'],macaristan:['Budapeşte',47.50,19.04,'HU'],isvicre:['Zürih',47.37,8.54,'CH'],belcika:['Brüksel',50.85,4.35,'BE'],danimarka:['Kopenhag',55.68,12.57,'DK'],isvec:['Stokholm',59.33,18.07,'SE'],norvec:['Oslo',59.91,10.75,'NO'],finlandiya:['Helsinki',60.17,24.94,'FI'],polonya:['Varşova',52.23,21.01,'PL'],rusya:['Moskova',55.76,37.62,'RU'],japonya:['Tokyo',35.68,139.69,'JP'],amerika:['New York',40.71,-74.01,'US'],abd:['New York',40.71,-74.01,'US'],kanada:['Toronto',43.65,-79.38,'CA'],dubai:['Dubai',25.20,55.27,'AE'],bae:['Dubai',25.20,55.27,'AE'],misir:['Kahire',30.04,31.24,'EG'],fas:['Marakeş',31.63,-8.01,'MA'],tayland:['Bangkok',13.76,100.50,'TH'],bali:['Bali',-8.34,115.09,'ID'],endonezya:['Bali',-8.34,115.09,'ID'],gurcistan:['Tiflis',41.72,44.79,'GE'],azerbaycan:['Bakü',40.41,49.87,'AZ'],bosna:['Saraybosna',43.86,18.41,'BA'],sirbistan:['Belgrad',44.79,20.45,'RS'],hirvatistan:['Zagreb',45.81,15.98,'HR'],karadag:['Podgorica',42.44,19.26,'ME'],kibris:['Lefkoşa',35.19,33.38,'CY'],maldivler:['Male',4.18,73.51,'MV'],irlanda:['Dublin',53.35,-6.26,'IE'],iskocya:['Edinburgh',55.95,-3.19,'GB'],malta:['Valletta',35.90,14.51,'MT'],meksika:['Mexico City',19.43,-99.13,'MX'],brezilya:['Rio de Janeiro',-22.91,-43.17,'BR'],cin:['Pekin',39.90,116.40,'CN'],kore:['Seul',37.57,126.98,'KR'],guney:['Seul',37.57,126.98,'KR'],hindistan:['Yeni Delhi',28.61,77.21,'IN'],vietnam:['Hanoi',21.03,105.85,'VN'],singapur:['Singapur',1.35,103.82,'SG'],katar:['Doha',25.29,51.53,'QA'],ozbekistan:['Semerkant',39.65,66.96,'UZ'],arnavutluk:['Tiran',41.33,19.82,'AL'],makedonya:['Üsküp',42.00,21.43,'MK'],bulgaristan:['Sofya',42.70,23.32,'BG'],romanya:['Bükreş',44.43,26.10,'RO'],slovenya:['Ljubljana',46.06,14.51,'SI'],izlanda:['Reykjavik',64.15,-21.94,'IS'],tunus:['Tunus',36.81,10.18,'TN'],lubnan:['Beyrut',33.89,35.50,'LB'],urdun:['Amman',31.95,35.93,'JO']};
+const PLUG={GB:'G tipi priz adaptörü',IE:'G tipi priz adaptörü',MT:'G tipi priz adaptörü',CY:'G tipi priz adaptörü',AE:'G tipi priz adaptörü',QA:'G tipi priz adaptörü',SG:'G tipi priz adaptörü',US:'A/B tipi priz adaptörü',CA:'A/B tipi priz adaptörü',MX:'A/B tipi priz adaptörü',JP:'A/B tipi priz adaptörü',CH:'J tipi priz adaptörü',CN:'Çok uçlu priz adaptörü',TH:'Çok uçlu priz adaptörü',BR:'N tipi priz adaptörü',IN:'Çok uçlu priz adaptörü',MV:'G tipi priz adaptörü'};
+const STY={sik:'Şık',spor:'Spor',gunluk:'Günlük',is:'İş',plaj:'Plaj',gece:'Gece'};
+function parseTrip(txt){const n=trn(txt),o={};
+ let m=/(\d{1,2})\s*(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)/.exec(n);const now=new Date();now.setHours(0,0,0,0);
+ if(m){const d=new Date(now.getFullYear(),TRM.indexOf(m[2]),+m[1]);if(d<now)d.setFullYear(d.getFullYear()+1);o.start=dstr(d)}else if(m=/(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/.exec(n)){let y=m[3]?+m[3]:now.getFullYear();if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d<now)d.setFullYear(y+1);o.start=dstr(d)}
+ if(m=/(\d+|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yarim)\s*(hafta|gun|gece)/.exec(n)){const k=isNaN(+m[1])?NUMW[m[1]]:+m[1];o.days=Math.round(m[2]==='hafta'?k*7:m[2]==='gece'?k+1:k)}else if(/haftalig|hafta sonu/.test(n))o.days=/hafta sonu/.test(n)?3:7;
+ const st=[];if(/sik|zarif|elegan/.test(n))st.push('sik');if(/spor|aktif|yuruyus|dag|kampa?/.test(n))st.push('spor');if(/gunluk|rahat|casual/.test(n))st.push('gunluk');if(/\bis\b|toplanti|konferans|ofis/.test(n))st.push('is');if(/plaj|deniz|havuz/.test(n))st.push('plaj');if(/gece|parti|kulup/.test(n))st.push('gece');o.styles=st;
+ const cand=[...txt.matchAll(/([A-ZÇĞİÖŞÜa-zçğıöşü][\wçğıöşüâîû]+)\s*['’](ya|ye|na|ne|a|e)(?![\wçğıöşü])/g)].map(x=>x[1]).filter(w=>!TRM.includes(trn(w))&&isNaN(+w));if(cand.length)o.dest=cand[cand.length-1];else{const k=Object.keys(DEST).find(k=>new RegExp('\\b'+k).test(n));if(k)o.dest=txt.split(/\s+/).find(w=>trn(w).startsWith(k))||k}
+ if(o.dest)o.dest=o.dest.replace(/['’].*$/,'');return o}
+async function tripWeather(lat,lon,start,days){const s=new Date(start),now=new Date();now.setHours(0,0,0,0);const e=new Date(s);e.setDate(e.getDate()+days-1);const ahead=(e-now)/864e5;
+ if(ahead<=15&&s>=now){const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code&start_date=${dstr(s)}&end_date=${dstr(e)}&timezone=auto`);return{src:'tahmin',d:j.daily.time.map((t,i)=>({t,max:j.daily.temperature_2m_max[i],min:j.daily.temperature_2m_min[i],rain:(j.daily.precipitation_probability_max[i]||0)>=50||(j.daily.precipitation_sum[i]||0)>=1,code:j.daily.weather_code[i]}))}}
+ const ly=x=>{const d=new Date(x);d.setFullYear(d.getFullYear()-1);return d};let ps=ly(s),pe=ly(e);const lim=new Date();lim.setDate(lim.getDate()-6);if(pe>lim){ps=ly(ps);pe=ly(pe)}
+ const j=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${dstr(ps)}&end_date=${dstr(pe)}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=auto`);
+ return{src:'gecmis',d:j.daily.time.map((t,i)=>{const dd=new Date(s);dd.setDate(dd.getDate()+i);return{t:dstr(dd),max:j.daily.temperature_2m_max[i],min:j.daily.temperature_2m_min[i],rain:(j.daily.precipitation_sum[i]||0)>=1,code:j.daily.weather_code[i]}})}}
+function capsule(styles,days,wx){const tmax=wx?wx.d.reduce((s,x)=>s+x.max,0)/wx.d.length:18,tmin=wx?wx.d.reduce((s,x)=>s+x.min,0)/wx.d.length:10;const w={F:Math.round((tmax+tmin)/2),T:Math.round(tmax)};
+ const want=st=>st==='is'?'sik':st==='gece'?'sik':st==='plaj'?'gunluk':st;const pool=slot=>ST.items.filter(i=>SLOT[i.g.cat]===slot&&wxOk(i.g,w)>0);
+ const used=new Map();const choose=(slot,st,withC)=>{const c=pool(slot).map(i=>{let s=(styleOf(i.g)===want(st)?2:styleOf(i.g)==='gunluk'?1:0)-(used.get(i.id)||0)*.7;if(withC)s+=colorScore(withC,i.g.color)*.5;return{i,s}}).sort((a,b)=>b.s-a.s)[0];if(c&&c.s>-.5){used.set(c.i.id,(used.get(c.i.id)||0)+1);return c.i}return null};
+ const plan=[];let sikN=0;for(let k=0;k<days;k++){const st=styles[k%styles.length];const day={st,ids:[],miss:[]};let d=null;if(want(st)==='sik'&&(sikN++)%2===1)d=choose('dress',st);if(d)day.ids.push(d.id);else{const t=choose('top',st);const b=choose('bottom',st,t&&t.g.color);if(t)day.ids.push(t.id);else day.miss.push(STY[st]+' bir üst');if(b)day.ids.push(b.id);else day.miss.push(STY[st]+' bir alt')}
+  if(w.F<=16){const o=choose('outer',st);if(o)day.ids.push(o.id)}const sh=choose('shoe',st);if(sh)day.ids.push(sh.id);plan.push(day)}
+ return{plan,tmax:Math.round(tmax),tmin:Math.round(tmin),w}}
+function packList(t,cap){const L=[],days=t.days,st=t.styles,rainy=t.wx?t.wx.d.filter(x=>x.rain).length:0,{tmax,tmin}=cap;const own=new Set(cap.plan.flatMap(p=>p.ids));const ownBy=slot=>[...own].map(id=>ST.items.find(i=>i.id===id)).filter(i=>i&&SLOT[i.g.cat]===slot);
+ const add=(t,n,from)=>L.push({t:n>1?`${t} (${n})`:t,from:from||'',done:false});const nm=a=>a.map(i=>i.g.name).join(', ');
+ const tops=ownBy('top'),bots=ownBy('bottom'),drs=ownBy('dress'),outs=ownBy('outer'),shs=ownBy('shoe');
+ add('Üst',Math.max(2,Math.ceil(days*.7)),tops.length?'Dolabından: '+nm(tops):'');add('Alt (pantolon, etek, jean)',Math.max(2,Math.ceil(days/3)),bots.length?'Dolabından: '+nm(bots):'');
+ if(st.some(s=>['sik','gece','is'].includes(s)))add('Elbise ya da şık takım',Math.max(1,Math.ceil(days/4)),drs.length?'Dolabından: '+nm(drs):'');
+ if(tmin<=8)add('Kalın mont ya da kaban',1,outs.length?'Dolabından: '+nm(outs):'');else if(tmax<=22)add('Ceket ya da trençkot',1,outs.length?'Dolabından: '+nm(outs):'');if(tmin<=14)add('Hırka ya da kazak',Math.min(3,Math.ceil(days/3)));
+ if(st.includes('spor'))add('Spor ayakkabı',1);if(st.some(s=>['sik','gece','is'].includes(s)))add(tmax<=12?'Şık bot':'Şık ayakkabı',1);add('Rahat yürüyüş ayakkabısı',1,shs.length?'Dolabından: '+nm(shs):'');
+ if(st.includes('spor'))add('Spor kıyafeti / eşofman takımı',Math.max(1,Math.ceil(days/3)));if(tmax>=24||st.includes('plaj'))add('Mayo / bikini',2);if(tmax>=24||st.includes('plaj'))add('Şapka',1);
+ if(tmin<=5)add('Atkı, bere ve eldiven',1);if(rainy)add('Şemsiye',1);if(tmax>=18)add('Güneş gözlüğü',1);
+ add('İç çamaşırı',days+1);add(tmin<=8?'Kalın çorap':'Çorap',days+1);add('Pijama',1);add(st.some(s=>['sik','gece'].includes(s))?'Gündüz çantası ve akşam için küçük çanta':'Gündelik çanta',1);
+ add('Pasaport / kimlik ve biletler',1);add('Telefon şarj aleti ve powerbank',1);if(PLUG[t.cc])add(PLUG[t.cc],1);add('Seyahat boy kozmetik ve ilaçlar',1);return L}
+async function makeTrip(f){const tm=$('#tripMsg');tm.textContent='Hava durumuna bakıp bavulunu hazırlıyorum…';
+ let loc=null;const k=Object.keys(DEST).find(k=>trn(f.dest).startsWith(k));try{if(k){const v=DEST[k];loc={lat:v[1],lon:v[2],city:v[0],cc:v[3],country:k}}else{const g=await geocode(f.dest);if(g)loc=g}}catch(e){}
+ if(!loc){tm.textContent='Gideceğin yeri bulamadım. Şehir adını yazmayı dener misin?';return}
+ let wx=null;try{wx=await tripWeather(loc.lat,loc.lon,f.start,f.days)}catch(e){}
+ const t={id:'trip'+nid(),kind:'trip',dest:f.dest,city:loc.city,cc:loc.cc||'',isCountry:!!k&&trn(f.dest)!==trn(loc.city),start:f.start,days:f.days,styles:f.styles,wx,date:today()};const cap=capsule(t.styles,t.days,wx);t.plan=cap.plan;t.tmax=cap.tmax;t.tmin=cap.tmin;t.list=packList(t,cap);
+ await put(t);tm.textContent='';tripOpen=t.id;renderTrips()}
+let tripOpen='';
+function tripForm(){const el=$('#tripPane');if(!el)return;el.innerHTML=`<div class="card" style="display:grid;gap:10px;background:var(--blush);border:0">
+ <h3>${svgI('bag')} Bavul hazırla</h3><p class="note" style="margin:0">Nereye, ne zaman, kaç günlüğüne gittiğini ve nasıl giyinmek istediğini yaz. Gideceğin yerin havasına bakıp dolabındaki parçalardan bavulunu hazırlarım.</p>
+ <textarea id="tripTxt" rows="2" placeholder="Örn. 7 Ocak'ta 1 haftalığına İspanya'ya gidiyorum, şık ve spor kombinlerden oluşan bir bavul hazırla"></textarea>
+ <div class="grid2"><label>Nereye <input id="tDest" placeholder="Örn. Barselona"></label><label>Gidiş <input id="tStart" type="date"></label></div>
+ <div class="grid2"><label>Kaç gün <input id="tDays" type="number" min="1" max="30" value="7"></label><div><span class="note">Tarz</span><div class="chips" id="tSty">${Object.entries(STY).map(([k,v])=>`<button type="button" class="chip" data-tsty="${k}" aria-pressed="false">${v}</button>`).join('')}</div></div></div>
+ <div class="row"><button class="btn pri" data-trip="make">Bavulu hazırla</button><span class="note" id="tripMsg"></span></div></div><div id="trips" style="display:grid;gap:14px"></div>`;
+ const fill=()=>{const o=parseTrip($('#tripTxt').value);if(o.dest)$('#tDest').value=o.dest;if(o.start)$('#tStart').value=o.start;if(o.days)$('#tDays').value=o.days;if(o.styles&&o.styles.length)$$('#tSty [data-tsty]').forEach(b=>b.setAttribute('aria-pressed',o.styles.includes(b.dataset.tsty)))};$('#tripTxt').oninput=fill;renderTrips()}
+function renderTrips(){const box=$('#trips');if(!box)return;const ts=[...ST.trips].sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+ box.innerHTML=ts.map(t=>{const s=new Date(t.start),e=new Date(s);e.setDate(e.getDate()+t.days-1);const open=tripOpen===t.id||ts.length===1;const done=t.list.filter(x=>x.done).length;const rainy=t.wx?t.wx.d.filter(x=>x.rain).length:0;
+  const head=`<div class="sechead"><div><h3>${esc(t.dest)}${t.isCountry?` (${esc(t.city)})`:''}</h3><div class="note">${fmtD(s)} – ${fmtD(e)} · ${t.days} gün · ${t.styles.map(x=>STY[x]).join(', ')}</div></div><button class="btn sm" data-trip="toggle" data-tid="${t.id}">${open?'Kapat':'Aç'}</button></div>`;
+  if(!open)return`<div class="card">${head}<div class="note">${done}/${t.list.length} eşya hazır</div></div>`;
+  const wxs=t.wx?`<div class="warnbox">${t.wx.src==='tahmin'?'Hava tahmini':'Geçen yılın aynı günlerine göre'} ${esc(t.city)}: gündüz ortalama ${t.tmax}°, gece ${t.tmin}°${rainy?`, ${rainy} gün yağış bekleniyor, şemsiye bavulda olsun`:', yağış pek beklenmiyor'}.${t.isCountry?` Şehir yazarsan (örn. Barselona) ona göre hazırlarım.`:''}${t.wx.src!=='tahmin'?' Gidişe 2 hafta kala gerçek tahmine göre güncelleyebilirsin.':''}</div>`:'<div class="warnbox">Hava bilgisi alınamadı, mevsime göre hazırladım.</div>';
+  const days=t.plan.map((p,k)=>{const d=new Date(s);d.setDate(d.getDate()+k);const its=p.ids.map(id=>ST.items.find(i=>i.id===id)).filter(Boolean);const w=t.wx&&t.wx.d[k];
+   return`<div class="tday"><div class="note"><strong>${k+1}. gün</strong> · ${fmtD(d)} · ${STY[p.st]}${w?` · ${Math.round(w.max)}°/${Math.round(w.min)}°${w.rain?' · yağmur':''}`:''}</div><div class="chips">${its.map(i=>`<div class="wxth" title="${esc(i.g.name)}">${garHTML(i.g,1)}</div>`).join('')}${p.miss.map(m=>`<span class="chip" style="opacity:.7">${esc(m)} lazım</span>`).join('')}</div>${its.length?`<button class="btn sm" data-trip="try" data-tid="${t.id}" data-k="${k}">Kabinde dene</button>`:''}</div>`}).join('');
+  const miss=[...new Set(t.plan.flatMap(p=>p.miss))];const shopS=miss.length?FEED.filter(f=>f.photo&&t.styles.some(st=>styleOf(f)===(st==='is'||st==='gece'?'sik':st==='plaj'?'gunluk':st))).slice(0,6):[];
+  return`<div class="card" style="display:grid;gap:12px">${head}${wxs}
+  <h4 style="margin:0">Günlük kombin planı</h4><div style="display:grid;gap:10px">${days}</div>
+  ${ST.items.length<4?'<div class="note">Dolabında az parça olduğu için bazı günlerde eksik var. Dolabına parça ekledikçe planı yenileyebilirsin.</div>':''}
+  ${shopS.length?`<div><div class="note" style="margin-bottom:6px">Eksikler için mağaza önerileri:</div><div class="wxshop">${shopS.map(f=>`<button class="wxp" data-tryfeed="${f.id}" title="${esc(f.name)}"><img src="${esc(f.photo)}" alt="${esc(f.name)}" loading="lazy"><span>${esc(f.name)} · ${tl(f.price)}</span></button>`).join('')}</div></div>`:''}
+  <h4 style="margin:0">Bavul listesi · ${done}/${t.list.length}</h4><ul class="pack">${t.list.map((x,i)=>`<li><label><input type="checkbox" data-pack="${t.id}" data-i="${i}" ${x.done?'checked':''}> <span>${esc(x.t)}</span></label>${x.from?`<div class="note">${esc(x.from)}</div>`:''}</li>`).join('')}</ul>
+  <div class="row"><button class="btn sm" data-trip="redo" data-tid="${t.id}">Planı yenile</button><button class="btn sm danger" data-trip="del" data-tid="${t.id}">Sil</button></div></div>`}).join('')}
+document.addEventListener('click',async e=>{const t=e.target;let b;
+ if(b=t.closest('[data-wx]')){const v=b.dataset.wx;if(v==='loc')askLocation();else if(v==='city')openCityAsk();else if(v==='later'){ST.profile.locAsk='later';saveProfile();renderWx()}else if(v==='refresh'){const L=ST.profile.loc;if(L)wxLoad(L.lat,L.lon,L.city)}else if(v==='tryown'){const el=$('#wx');if(el._own)tryIds(el._own)}return}
+ if(b=t.closest('[data-tsty]')){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
+ if(b=t.closest('[data-trip]')){const v=b.dataset.trip,tr=ST.trips.find(x=>x.id===b.dataset.tid);
+  if(v==='make'){const f={dest:$('#tDest').value.trim(),start:$('#tStart').value,days:Math.min(30,Math.max(1,+$('#tDays').value||7)),styles:$$('#tSty [aria-pressed="true"]').map(x=>x.dataset.tsty)};if(!f.dest||!f.start){const o=parseTrip($('#tripTxt').value);f.dest=f.dest||o.dest||'';f.start=f.start||o.start||'';if(o.days&&!$('#tDays').value)f.days=o.days;if(!f.styles.length)f.styles=o.styles||[]}if(!f.styles.length)f.styles=['gunluk'];
+   if(!f.dest){$('#tripMsg').textContent='Nereye gideceğini yazar mısın?';return}if(!f.start){$('#tripMsg').textContent='Gidiş tarihini seçer misin?';return}b.disabled=true;await makeTrip(f);b.disabled=false;return}
+  if(!tr)return;if(v==='toggle'){tripOpen=tripOpen===tr.id?'-':tr.id;renderTrips()}else if(v==='try'){const p=tr.plan[+b.dataset.k];if(p){cur=[];tryIds(p.ids)}}else if(v==='del'){if(b.textContent!=='Emin misin?'){b.textContent='Emin misin?';return}await del(tr);renderTrips()}else if(v==='redo'){const cap=capsule(tr.styles,tr.days,tr.wx);const old=new Set(tr.list.filter(x=>x.done).map(x=>x.t));const nt={...tr,plan:cap.plan,tmax:cap.tmax,tmin:cap.tmin};nt.list=packList(nt,cap).map(x=>({...x,done:old.has(x.t)}));await put(nt);renderTrips();toast('Bavul planı yenilendi')}return}
+});
+document.addEventListener('change',async e=>{const c=e.target.closest('[data-pack]');if(!c)return;const tr=ST.trips.find(x=>x.id===c.dataset.pack);if(!tr)return;const list=tr.list.map((x,i)=>i===+c.dataset.i?{...x,done:c.checked}:x);await put({...tr,list});renderTrips()});
+
+function renderAll(){applyTheme();renderWx();renderBase();renderLayers();renderLights();renderFeed();renderTries();renderDolap();renderFin()}
 renderAll();go(location.hash.slice(1)||'kabin');
 }
 </script>
