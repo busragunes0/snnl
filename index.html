@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aynam sanal kabin</title>
+<meta name="claude:search" content="Aynam is a virtual fitting room app: try clothes on your own photo with a before and after arrow slider, or on a 3D avatar built from your body measurements, under different lighting. It keeps tried items, a wardrobe with outfit suggestions, an AI style friend chat, and a finance guide with a monthly spending chart by category. Similar to virtual try-on and digital closet apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.t-light{color-scheme:light}body.t-dark{color-scheme:dark}
+body{--bg:light-dark(#fbf6f4,#141013);--surf:light-dark(#ffffff,#1f181c);--surf2:light-dark(#f6ebe8,#2a2025);--ink:light-dark(#21151a,#f4ecee);--mut:light-dark(#6e5d64,#ab9aa1);--line:light-dark(#ecdcdc,#382c32);
+--brand:light-dark(#5a1a2b,#3d1220);--brand2:light-dark(#7a2a3f,#5a1d2f);--blush:light-dark(#f7e1de,#33222a);--acc:light-dark(#2f4bff,#8b98ff);--accink:light-dark(#ffffff,#10122a);--warn:light-dark(#b3261e,#ff8a80);
+--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,Manrope,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,5vw,36px)}h3{font-size:19px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select,textarea{font-size:16px;background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+.btn{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surf);padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.dark{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--warn)}
+.btn svg{width:18px;height:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut)}.small{font-size:14px}.note{font-size:13px;color:var(--mut)}
+.chip{min-height:38px;border-radius:999px;border:1.5px solid var(--line);background:var(--surf);padding:0 14px;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips>*{flex:none}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:16px}
+[hidden]{display:none!important}
+.models{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px;scrollbar-width:none}
+.mdl{flex:none;width:48px;height:64px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:var(--surf2);padding:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mdl img{width:100%;height:100%;object-fit:cover}.mdl svg{width:22px;height:22px}
+.mdl[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.fsearch{display:flex;align-items:center;gap:8px;background:var(--surf);border:1.5px solid var(--line);border-radius:999px;padding:0 6px 0 14px}
+.fsearch svg{width:18px;height:18px;color:var(--mut);flex:none}.fsearch input{border:0;background:none;padding:10px 4px;outline-offset:4px}
+.sw{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--surf);display:grid;place-items:center;padding:0}
+.sw i{width:24px;height:24px;border-radius:50%;border:1px solid #0002}.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--surf),0 0 0 2px var(--ink)}
+.ic{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#5a1a2b;display:grid;place-items:center;box-shadow:0 1px 6px #0002}
+.ic svg{width:18px;height:18px}
+.gcard{transition:transform .15s ease,box-shadow .2s ease;text-align:left;padding:0;font:inherit;color:inherit}
+.gcard:hover{box-shadow:0 8px 24px #0000001a}.gcard:active{transform:scale(.985)}
+.th.ph{padding:0}.th.ph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}.th.ph img.in{opacity:1}
+.skel .th,.skel .bd i{background:linear-gradient(90deg,var(--surf2),var(--blush),var(--surf2));background-size:200% 100%;animation:sh 1.2s infinite}
+.skel .bd i{display:block;height:12px;border-radius:6px}.skel .bd i+i{width:60%}
+@keyframes sh{to{background-position:-200% 0}}
+.mini4{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%;height:100%}.mini4>div{background:var(--surf);border-radius:8px;overflow:hidden;display:grid;place-items:center}
+.stage .after .base img{animation:fadein .5s ease}@keyframes fadein{from{opacity:.2}}
+.coll{cursor:pointer;border:1px solid var(--line)}
+
+header.top{background:var(--brand);color:#fff;position:sticky;top:0;z-index:20}
+header.top .in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+header.top h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+header.top .sub{font-size:14px;opacity:.8;margin-left:auto;text-align:right}
+.icbtn{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.icbtn svg{width:22px;height:22px}
+
+main{max-width:1240px;margin:auto;padding:16px 16px 110px}
+nav.bot{position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav.bot button{border:0;background:none;min-height:62px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:700;color:var(--mut)}
+nav.bot button svg{width:24px;height:24px}
+nav.bot button[aria-current=page]{color:var(--brand2)}
+body.t-dark nav.bot button[aria-current=page]{color:#f2a7b8}
+@media (prefers-color-scheme:dark){body:not(.t-light) nav.bot button[aria-current=page]{color:#f2a7b8}}
+:root[data-theme=dark] body:not(.t-light) nav.bot button[aria-current=page]{color:#f2a7b8}
+
+/* Kabin */
+.kabin{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:880px){.kabin{grid-template-columns:minmax(0,430px) minmax(0,1fr);align-items:start}.stagecol{position:sticky;top:80px}}
+.stagecol{display:grid;gap:12px;justify-items:center}
+.seg{display:inline-flex;background:var(--surf2);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-height:40px;padding:0 16px;border-radius:999px;font-weight:700;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:0 1px 4px #0002}
+.stage{position:relative;height:min(64vh,600px);aspect-ratio:1/2;max-width:100%;border-radius:26px;overflow:hidden;background:var(--brand);touch-action:none;user-select:none;-webkit-user-select:none}
+.stage .pane{position:absolute;inset:0;transition:filter .4s}
+.stage .base{position:absolute;inset:0}
+.stage .base img{width:100%;height:100%;object-fit:cover;display:block}
+.stage .base svg{width:100%;height:100%;display:block}
+.stage .after{clip-path:inset(0 0 0 var(--cmp,50%))}
+.stage .before .base{background:var(--brand)}
+.stage .after .base{background:var(--brand2)}
+.layer{position:absolute;transform-origin:50% 50%;cursor:grab}
+.layer>svg,.layer>img{width:100%;height:100%;display:block;pointer-events:none;object-fit:contain}
+.layer.sel{outline:2px dashed #fff;outline-offset:3px}
+.light{position:absolute;inset:0;pointer-events:none;transition:background .4s}
+.stage[data-l=gun] .pane{filter:brightness(1.06) saturate(1.06)}
+.stage[data-l=gun] .light{background:radial-gradient(120% 80% at 80% 0%,rgba(255,230,180,.35),transparent 60%);mix-blend-mode:soft-light}
+.stage[data-l=beyaz] .pane{filter:brightness(1.1) contrast(1.06) saturate(.88)}
+.stage[data-l=beyaz] .light{background:rgba(215,232,255,.28);mix-blend-mode:soft-light}
+.stage[data-l=aksam] .pane{filter:sepia(.25) saturate(1.25) brightness(.96)}
+.stage[data-l=aksam] .light{background:linear-gradient(200deg,rgba(255,150,70,.45),rgba(120,40,60,.35));mix-blend-mode:soft-light}
+.stage[data-l=magaza] .pane{filter:contrast(1.12) brightness(1.04)}
+.stage[data-l=magaza] .light{background:radial-gradient(60% 45% at 50% 38%,transparent 30%,rgba(0,0,0,.5))}
+.stage[data-l=gece] .pane{filter:brightness(.78) saturate(1.3)}
+.stage[data-l=gece] .light{background:linear-gradient(180deg,rgba(90,60,220,.45),rgba(230,60,170,.3));mix-blend-mode:soft-light}
+.handle{position:absolute;top:0;bottom:0;left:var(--cmp,50%);width:0;z-index:3}
+.handle::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fff;box-shadow:0 0 6px #0006}
+.handle button{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#5a1a2b;display:grid;place-items:center;box-shadow:0 4px 14px #0005;cursor:ew-resize;touch-action:none}
+.handle svg{width:28px;height:28px}
+.tag{position:absolute;top:12px;z-index:2;background:rgba(0,0,0,.45);color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
+.tag.l{left:12px}.tag.r{right:12px}
+#three{position:absolute;inset:0;z-index:4;background:radial-gradient(90% 60% at 50% 35%,#7a2a3f,#2b0d17)}
+#three canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.load3d{color:#fff;text-align:center;margin-top:45%;padding:0 20px}
+.ov3d{position:absolute;left:10px;right:10px;bottom:10px;z-index:5;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
+.ov3d>*{pointer-events:auto}
+.pill{background:rgba(0,0,0,.5);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;border:0;min-height:36px}
+.nophoto{width:min(430px,100%);background:var(--blush);color:var(--ink);border-radius:16px;padding:10px 12px;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.nophoto .btn{background:var(--brand);color:#fff;border:0}
+.lights{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lights button{border:1.5px solid var(--line);background:var(--surf);border-radius:999px;min-height:38px;padding:0 12px;font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center}
+.lights i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #0002}
+.lights button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.on{display:flex;gap:6px;flex-wrap:wrap}
+.on button{border:1.5px solid var(--line);background:var(--surf2);border-radius:12px;min-height:38px;padding:0 10px;font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center}
+.on button[aria-pressed=true]{border-color:var(--acc)}
+.on b{font-weight:800;color:var(--mut)}
+.sliders{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min-height:32px}
+.linkbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--blush);border-radius:20px;padding:14px}
+.linkbox p{grid-column:1/-1;margin:0;font-weight:700}
+.panel{display:grid;gap:16px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gcard{background:var(--surf);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid}
+.gcard .th{aspect-ratio:3/4;background:var(--surf2);display:grid;place-items:center;padding:10px;position:relative}
+.gcard .th svg,.gcard .th img{width:100%;height:100%;object-fit:contain}
+.gcard .bd{padding:10px 12px 12px;display:grid;gap:6px}
+.gcard .nm{font-weight:700;font-size:15px;line-height:1.25}
+.gcard .meta{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.gcard .meta b{color:var(--ink)}
+.gcard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.badge{position:absolute;top:8px;left:8px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+.gcard.selme{outline:3px solid var(--acc)}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+
+/* sheets & modals */
+.scrim{position:fixed;inset:0;background:rgba(20,8,12,.5);z-index:50;display:grid}
+.sheet{align-self:end;justify-self:center;width:min(640px,100%);max-height:88vh;background:var(--bg);border-radius:24px 24px 0 0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.sheet>header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px}
+.sheet .body{overflow:auto;padding:16px;display:grid;gap:12px;align-content:start}
+.sheet footer{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surf);display:grid;place-items:center;flex:none}
+.x svg{width:20px;height:20px}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;font-size:15px}
+.msg.me{justify-self:end;background:var(--acc);color:var(--accink);border-bottom-right-radius:6px}
+.msg.ai{justify-self:start;background:var(--surf2);border-bottom-left-radius:6px}
+.chatin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.drop{border:2px dashed var(--line);border-radius:16px;min-height:150px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--mut);cursor:pointer;background:var(--surf)}
+.drop img{max-height:200px;max-width:100%;border-radius:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.warnbox{background:var(--blush);border-radius:14px;padding:10px 12px;font-size:14px}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:60;display:none}
+.drawer.open{display:block}
+.drawer .shade{position:absolute;inset:0;background:rgba(20,8,12,.5)}
+.drawer aside{position:absolute;top:0;bottom:0;left:0;width:min(440px,94vw);background:var(--bg);overflow:auto;padding:0 0 40px;transform:translateX(-100%);transition:transform .25s ease}
+.drawer.open aside{transform:none}
+.drawer .dh{background:var(--brand);color:#fff;padding:16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+.avatar{width:52px;height:52px;border-radius:50%;background:#ffffff26;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.dsec{padding:16px;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.dsec>h3{display:flex;justify-content:space-between;align-items:center}
+.fin{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:14px}
+.hero{font-family:Syne,Manrope,sans-serif;font-size:40px;font-weight:800;line-height:1}
+.meter{height:12px;border-radius:999px;background:var(--surf2);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--acc)}
+.meter.over i{background:var(--warn)}
+.donut{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:380px){.donut{grid-template-columns:minmax(0,1fr)}.donut svg{justify-self:center}}
+.donut svg{width:150px;height:150px}
+.donut circle.seg{cursor:pointer;transition:stroke-width .15s}
+.donut circle.seg:hover{stroke-width:26}
+.leg{display:grid;gap:4px;font-size:14px}
+.leg div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.leg i{width:12px;height:12px;border-radius:3px}
+.bars{display:grid;gap:6px}
+.bars div{display:grid;grid-template-columns:44px minmax(0,1fr) 78px;gap:8px;align-items:center;font-size:13px}
+.bars .tr{height:18px;position:relative;background:var(--surf2);border-radius:4px}
+.bars .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--c1);border-radius:0 4px 4px 0}
+.bars .tr i.cur{background:var(--acc)}
+.bars .tr b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.6}
+.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ins{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ins li{background:var(--surf2);border-radius:14px;padding:10px 12px;font-size:14px}
+.ins li strong{display:block;font-size:15px}
+.exl{display:grid;gap:6px}
+.exl div{display:grid;grid-template-columns:10px minmax(0,1fr) auto 36px;gap:8px;align-items:center;font-size:14px}
+.exl i{width:10px;height:10px;border-radius:50%}
+.exl button{width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;z-index:90;font-weight:600;font-size:14px;max-width:90vw}
+.empty{text-align:center;padding:30px 16px;color:var(--mut);background:var(--surf);border:1px dashed var(--line);border-radius:20px}
+.outfit .th{display:grid;grid-template-columns:1fr 1fr;gap:4px;aspect-ratio:1;padding:8px}
+.outfit .th>div{background:var(--surf);border-radius:10px;display:grid;place-items:center;padding:4px;overflow:hidden}
+.ai-off .ai{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="ai-off">
+<header class="top"><div class="in">
+ <button class="icbtn" id="menuBtn" aria-label="Hesabım panelini aç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+ <h1>Aynam</h1>
+ <div class="sub" id="subt">Sanal kabin</div>
+</div></header>
+
+<main>
+<!-- KABIN -->
+<section id="v-kabin" class="view">
+ <div class="kabin">
+  <div class="stagecol">
+   <div class="seg" role="group" aria-label="Manken türü" hidden><button id="mPhoto" aria-pressed="true">Fotoğrafım</button><button id="m3d" aria-pressed="false">3D Ben</button></div>
+   <div class="models" id="models"></div>
+   <div class="stage" id="stage" data-l="gun">
+    <div class="pane before"><div class="base" id="baseB"></div></div>
+    <div class="pane after"><div class="base" id="baseA"></div><div id="layers"></div></div>
+    <div class="light"></div>
+    <span class="tag l" id="tagB">Önce</span><span class="tag r" id="tagA">Sonra</span>
+    <div class="handle" id="handle"><button aria-label="Önce ve sonra karşılaştırma oku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></button></div>
+        <div id="busy" hidden style="position:absolute;inset:0;z-index:6;background:rgba(20,8,12,.55);color:#fff;display:grid;place-items:center;text-align:center;padding:20px;font-weight:700"></div>
+    <div id="three" hidden></div>
+    <div class="ov3d" id="ov3d" hidden><button class="pill" id="t3dBefore">Önceki halim</button><button class="pill" data-act="faceSetup">Yüzüm</button><span class="pill" id="sizeTag"></span></div>
+   </div>
+   <div class="nophoto" id="nophoto"><span>Şu an mankende deniyorsun. Kendi boy fotoğrafını ekle ya da hazır bir model seç.</span><span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-act="uploadPhoto">Fotoğrafım</button><button class="btn sm" data-act="newModel">Model</button></span></div>
+   <div class="lights" id="lights"></div>
+  </div>
+
+  <div class="panel">
+   <div class="card" style="display:grid;gap:12px">
+    <div class="sechead"><h3>Üzerindekiler</h3><span class="note" id="hint">Parçayı sürükleyerek yerleştir</span></div>
+    <div class="on" id="onList"></div>
+    <div class="sliders" id="sliders">
+     <label>Boyut <input type="range" id="sScale" min="50" max="200" value="100"></label>
+     <label>Döndür <input type="range" id="sRot" min="-30" max="30" value="0"></label>
+    </div>
+    <div class="row">
+     <button class="btn pri ai" data-act="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Yakıştı mı? Sor</button>
+     <button class="btn pri" data-act="realTry">Gerçekçi giydir</button>
+     <button class="btn dark" data-act="buyCur">Aldım</button>
+     <button class="btn" data-act="snap">Görünümü kaydet</button>
+     <button class="btn ghost" data-act="clearOn">Hepsini çıkar</button>
+    </div>
+   </div>
+
+   <form class="linkbox" id="linkForm">
+    <p>Beğendiğin kıyafetin linkini yapıştır, hemen üstünde gör</p>
+    <input id="linkIn" type="url" inputmode="url" placeholder="https://www.magaza.com/urun-adi-p-123" aria-label="Ürün linki">
+    <button class="btn pri" type="submit">Dene</button>
+   </form>
+
+   <div class="sechead"><div><h3>Senin için seçtiklerim</h3><p class="note" style="margin:4px 0 0" id="feedNote"></p></div></div>
+   <div class="fsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="fq" type="search" placeholder="Ürün, marka ya da renk ara" aria-label="Ürün ara"></div>
+   <div class="chips" id="feedF"></div>
+   <div class="chips" id="fColors"></div>
+   <div class="feed" id="feed"></div>
+  </div>
+ </div>
+</section>
+
+<!-- DENEDIKLERIM -->
+<section id="v-denediklerim" class="view" hidden>
+ <div class="sechead" style="margin-bottom:12px"><h2>Denediklerim</h2><span class="muted" id="triesCount"></span></div>
+ <div class="warnbox" id="waitTip" style="margin-bottom:12px"></div>
+ <div class="chips" id="triesF" style="margin-bottom:12px"></div>
+ <div class="feed" id="tries"></div>
+</section>
+
+<!-- DOLABIM -->
+<section id="v-dolabim" class="view" hidden>
+ <div class="sechead" style="margin-bottom:12px"><h2>Dolabım</h2>
+  <div class="seg" role="group" aria-label="Dolap bölümü"><button id="dItems" aria-pressed="true">Parçalar</button><button id="dOutfits" aria-pressed="false">Kombinlerim</button><button id="dColls" aria-pressed="false">Koleksiyonlar</button></div></div>
+ <div id="itemsPane" style="display:grid;gap:14px">
+  <div class="row"><button class="btn pri" data-act="addPhoto">Fotoğrafla ekle</button><button class="btn" data-act="addLink">Linkle ekle</button></div>
+  <div class="card" style="display:grid;gap:10px;background:var(--blush);border:0">
+   <h3>Kombin oluştur</h3>
+   <div class="chips" id="occ"></div>
+   <input id="occIn" placeholder="Nereye gideceksin? Örn. cumartesi kına gecesi, rahat ama şık">
+   <div class="row"><button class="btn pri ai" data-act="aiOutfit">Kombin öner</button><button class="btn" data-act="pickMode" id="pickBtn">Kendim seçeyim</button><span class="note ai-none" id="aiNote"></span></div>
+   <div id="sugg" style="display:grid;gap:10px"></div>
+  </div>
+  <div class="chips" id="itemsF"></div>
+  <div class="feed" id="items"></div>
+ </div>
+ <div id="outfitsPane" hidden><div class="feed" id="outfits"></div></div>
+ <div id="collsPane" hidden><div class="feed" id="colls"></div></div>
+</section>
+</main>
+
+<nav class="bot" aria-label="Ana menü">
+ <button data-go="kabin" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a2 2 0 0 1 2 2c0 1-2 1.5-2 3M12 8L3 15h18z"/><path d="M5 15v6h14v-6"/></svg>Kabin</button>
+ <button data-go="denediklerim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6c2-3 8-3 8 2 0 5-8 11-8 11S4 13 4 8c0-5 6-5 8-2z"/></svg>Denediklerim</button>
+ <button data-go="dolabim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M10 12h-1M15 12h-1"/></svg>Dolabım</button>
+ <button data-go="hesabim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Hesabım</button>
+</nav>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+ <div class="shade" data-act="closeDrawer"></div>
+ <aside role="dialog" aria-label="Hesabım">
+  <div class="dh"><div class="avatar" id="dAv"></div><div style="flex:1"><div style="font-family:Syne;font-weight:800;font-size:22px" id="dName">Hesabım</div><div class="small" style="opacity:.8" id="dSub"></div></div><button class="icbtn" data-act="closeDrawer" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+  <div class="dsec">
+   <h3>Finans Rehberim</h3>
+   <div class="fin" id="fin"></div>
+  </div>
+
+  <div class="dsec">
+   <h3>Profilim</h3>
+   <label>Adım <input id="pName" autocomplete="given-name"></label>
+   <div class="grid2">
+    <div style="display:grid;gap:6px"><span class="small muted">Boy fotoğrafım</span><div class="drop" data-act="uploadPhoto" id="pPhoto" style="min-height:120px">Ekle</div></div>
+    <div style="display:grid;gap:6px"><span class="small muted">Yüz fotoğrafım (3D için)</span><div class="drop" data-act="uploadFace" id="pFace" style="min-height:120px">Ekle</div></div>
+   </div>
+   <button class="btn" data-act="faceSetup">Yüzümü 3D mankene yerleştir</button>
+   <p class="note" style="margin:0">Yüz fotoğrafı yoksa boy fotoğrafındaki yüzünü kullanırım. Fotoğrafların yalnızca senin hesabında saklanır.</p>
+  </div>
+
+  <div class="dsec">
+   <h3>Vücut ölçülerim</h3>
+   <div class="grid2" id="meas"></div>
+   <div class="grid2">
+    <label>Ten rengi <select id="pSkin"><option value="#f3d6c2">Açık</option><option value="#e8c4a8">Buğday</option><option value="#c99a74">Esmer</option><option value="#8d5f42">Koyu</option></select></label>
+    <label>Saç modeli <select id="pHairS"><option value="kisa">Kısa</option><option value="orta">Omuz hizası</option><option value="uzun">Uzun</option><option value="topuz">Topuz</option></select></label>
+    <label>Saç rengi <select id="pHair"><option value="#2b1d18">Siyah</option><option value="#5a3a26">Kahve</option><option value="#a86b3c">Kızıl</option><option value="#d9b36c">Sarı</option></select></label>
+   </div>
+   <p class="small" id="sizeInfo" style="margin:0"></p>
+  </div>
+
+  <div class="dsec">
+   <h3>Gerçekçi giydirme</h3>
+   <p class="small muted" style="margin:0">Kıyafeti fotoğrafına gerçek gibi giydiren sunucunun bilgileri. Kurulumdan sonra bir kez girmen yeterli.</p>
+   <label>Sunucu adresi <input id="pTUrl" type="url" placeholder="https://aynam-tryon-….run.app" autocomplete="off"></label>
+   <label>Uygulama anahtarı <input id="pTKey" type="password" autocomplete="off"></label>
+  </div>
+
+  <div class="dsec">
+   <h3>Görünüm</h3>
+   <div class="seg" role="group" aria-label="Tema"><button data-theme-set="sys">Sistem</button><button data-theme-set="light">Aydınlık</button><button data-theme-set="dark">Karanlık</button></div>
+  </div>
+
+  <div class="dsec">
+   <h3>Verilerim</h3>
+   <p class="small muted" style="margin:0" id="dataInfo"></p>
+   <div class="row"><button class="btn sm danger" data-act="wipe" id="wipeBtn">Tüm verilerimi sil</button></div>
+  </div>
+ </aside>
+</div>
+
+<div id="modal"></div>
+<input type="file" id="fileIn" accept="image/*" hidden>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const ym=s=>String(s).slice(0,7);
+const tl=n=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(Math.round(n||0))+' ₺';
+const hexOk=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#888888';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const MONTHS=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const CATS=['Üst','Alt','Elbise','Dış giyim','Ayakkabı','Aksesuar','Diğer'];
+const CCOL=CATS.map((c,i)=>'var(--c'+(i+1)+')');
+const SLOT={'Üst':'top','Alt':'bottom','Elbise':'dress','Dış giyim':'outer','Ayakkabı':'shoe','Aksesuar':'acc','Diğer':'acc'};
+const BOX={top:[50,112,200,215],bottom:[85,248,130,320],dress:[50,112,200,365],outer:[40,108,220,330],shoe:[90,545,120,50],acc:[200,280,70,90]};
+const ZORD=['bottom','shoe','top','dress','outer','acc'];
+const DEFTYPE={'Üst':'tee','Alt':'pants','Elbise':'dress','Dış giyim':'jacket','Ayakkabı':'shoe','Aksesuar':'bag','Diğer':'bag'};
+const P={
+tee:'M122 120Q150 140 178 120L210 128L240 172L216 190L204 176L206 322L94 322L96 176L84 190L60 172L90 128Z',
+shirt:'M126 118L150 146L174 118L210 128Q226 150 236 240L244 320L222 324L210 232L206 322L94 322L90 232L78 324L56 320L64 240Q74 150 90 128Z',
+sweater:'M124 120Q150 136 176 120L210 128Q226 150 236 240L244 316L222 320L210 232L206 322L94 322L90 232L78 320L56 316L64 240Q74 150 90 128Z',
+dress:'M124 120Q150 138 176 120L198 128L200 200L194 250Q228 380 244 470Q150 482 56 470Q72 380 106 250L100 200L102 128Z',
+jacket:'M118 116L150 196L182 116L214 126Q232 150 240 250L248 330L224 334L212 240L212 432L88 432L88 240L76 334L52 330L60 250Q68 150 86 126Z',
+pants:'M98 252L202 252L206 330L198 562L160 562L152 332L148 332L140 562L102 562L94 330Z',
+skirt:'M104 252L196 252Q222 340 232 410Q150 422 68 410Q78 340 104 252Z',
+shoe:'M106 566Q126 554 146 566L148 582L104 582ZM154 566Q174 554 194 566L196 582L152 582Z',
+bag:'M210 312h50l5 56h-60z'};
+const DET={shirt:'M150 146V322M138 120L150 146L162 120',jacket:'M150 196V432M118 116L136 200M182 116L164 200',sweater:'M94 308H206M78 310L56 306M222 310L244 306',pants:'M150 252V300M98 266H202',bag:'M222 312q13-26 26 0'};
+const SHOPS={Trendyol:'trendyol.com',Zara:'zara.com',Mango:'mango.com','H&M':'hm.com','LC Waikiki':'lcwaikiki.com',Koton:'koton.com',Bershka:'bershka.com','Pull&Bear':'pullandbear.com'};
+const FEED=[
+{id:'r09290',pid:'09290',name:'Dik yaka şifon bluz',store:'Örnek ürün',price:549,cat:'Üst',type:'tee',color:'#e9a77f',img:'real/g_09290.png',ar:1.101,photo:'real/c_09290.jpg'},
+{id:'r09236',pid:'09236',name:'Bağcıklı kırmızı tişört',store:'Örnek ürün',price:349,cat:'Üst',type:'tee',color:'#d42a20',img:'real/g_09236.png',ar:0.717,photo:'real/c_09236.jpg'},
+{id:'r04469',pid:'04469',name:'Kadife kruvaze bluz',store:'Örnek ürün',price:699,cat:'Üst',type:'tee',color:'#1d5a7a',img:'real/g_04469.png',ar:0.737,photo:'real/c_04469.jpg'},
+{id:'r09133',pid:'09133',name:'Fırfırlı düğmeli askılı bluz',store:'Örnek ürün',price:399,cat:'Üst',type:'tee',color:'#f4f2ee',img:'real/g_09133.png',ar:0.639,photo:'real/c_09133.jpg'},
+{id:'r09176',pid:'09176',name:'Uzun kollu pembe polo bluz',store:'Örnek ürün',price:449,cat:'Üst',type:'tee',color:'#d98a96',img:'real/g_09176.png',ar:0.784,photo:'real/c_09176.jpg'},
+{id:'r09256',pid:'09256',name:'Leopar desenli kolsuz bluz',store:'Örnek ürün',price:499,cat:'Üst',type:'tee',color:'#9a948c',img:'real/g_09256.png',ar:0.537,photo:'real/c_09256.jpg'},
+{id:'r09305',pid:'09305',name:'Dantel kollu mavi tişört',store:'Örnek ürün',price:379,cat:'Üst',type:'tee',color:'#3555c8',img:'real/g_09305.png',ar:0.798,photo:'real/c_09305.jpg'},
+{id:'r10165',pid:'10165',name:'Kalp yaka siyah body',store:'Örnek ürün',price:599,cat:'Üst',type:'tee',color:'#151515',img:'real/g_10165.png',ar:0.797,photo:'real/c_10165.jpg'},
+{id:'r09263',pid:'09263',name:'Zincir desenli bluz',store:'Örnek ürün',price:649,cat:'Üst',type:'tee',color:'#2f86a6',img:'real/g_09263.png',ar:0.839,photo:'real/c_09263.jpg'}];
+const SHOPFEED=[{"id": "z00881010712", "name": "Kombi̇ne korse tarzi top", "store": "Zara", "price": 1890.0, "cat": "Üst", "type": "tee", "color": "#efe6d2", "photo": "real/p/z00881010712.jpg", "img": "real/p/z00881010712e.jpg", "url": "https://www.zara.com/tr/tr/kombine-korse-tarzi-top-p00881010.html", "shop": 1}, {"id": "z08741239403", "name": "Temel oxford gömlek", "store": "Zara", "price": 1690.0, "cat": "Üst", "type": "tee", "color": "#9cc3e6", "photo": "real/p/z08741239403.jpg", "img": "real/p/z08741239403e.jpg", "url": "https://www.zara.com/tr/tr/temel-oxford-gomlek-p08741239.html", "shop": 1}, {"id": "z09060534441", "name": "Di̇k yaka popli̇n gömlek", "store": "Zara", "price": 1890.0, "cat": "Üst", "type": "tee", "color": "#a9c8e8", "photo": "real/p/z09060534441.jpg", "img": "real/p/z09060534441e.jpg", "url": "https://www.zara.com/tr/tr/dik-yaka-poplin-gomlek-p09060534.html", "shop": 1}, {"id": "z01385375800", "name": "Zw koleksi̇yonu dökümlü firfirli gömlek", "store": "Zara", "price": 2590.0, "cat": "Üst", "type": "tee", "color": "#151515", "photo": "real/p/z01385375800.jpg", "img": "real/p/z01385375800e.jpg", "url": "https://www.zara.com/tr/tr/zw-koleksiyonu-firfirli-dokumlu-gomlek-p01385375.html", "shop": 1}, {"id": "z02022581712", "name": "Mücevher düğmeli̇ saten gömlek", "store": "Zara", "price": 2190.0, "cat": "Üst", "type": "tee", "color": "#efe6d2", "photo": "real/p/z02022581712.jpg", "img": "real/p/z02022581712e.jpg", "url": "https://www.zara.com/tr/tr/tas-dugmeli-saten-gomlek-p02022581.html", "shop": 1}, {"id": "z08741267506", "name": "Altin düğmeli̇ saten yüzeyli̇ gömlek", "store": "Zara", "price": 1890.0, "cat": "Üst", "type": "tee", "color": "#b7ad8a", "photo": "real/p/z08741267506.jpg", "img": "real/p/z08741267506e.jpg", "url": "https://www.zara.com/tr/tr/altin-dugmeli-saten-yuzeyli-gomlek-p08741267.html", "shop": 1}, {"id": "z04786034251", "name": "Zw collection bağcik detayli saten bluz", "store": "Zara", "price": 2190.0, "cat": "Üst", "type": "tee", "color": "#efeadf", "photo": "real/p/z04786034251.jpg", "img": "real/p/z04786034251e.jpg", "url": "https://www.zara.com/tr/tr/zw-collection-bagcikli-saten-gomlek-p04786024.html", "shop": 1}, {"id": "z01388388712", "name": "Zw collection dantel detayli saten bluz", "store": "Zara", "price": 2890.0, "cat": "Üst", "type": "tee", "color": "#efe6d2", "photo": "real/p/z01388388712.jpg", "img": "real/p/z01388388712e.jpg", "url": "https://www.zara.com/tr/tr/zw-collection-saten-dantel-bluz-p01388388.html", "shop": 1}, {"id": "z04772276620", "name": "Işiltili mi̇ni̇ elbi̇se", "store": "Zara", "price": 5590.0, "cat": "Elbise", "type": "tee", "color": "#eaa7b8", "photo": "real/p/z04772276620.jpg", "img": "real/p/z04772276620e.jpg", "url": "https://www.zara.com/tr/tr/isiltili-mini-elbise-p04772276.html", "shop": 1}, {"id": "z04772242800", "name": "Vatkali drapeli̇ mi̇di̇ elbi̇se", "store": "Zara", "price": 2590.0, "cat": "Elbise", "type": "tee", "color": "#151515", "photo": "real/p/z04772242800.jpg", "img": "real/p/z04772242800e.jpg", "url": "https://www.zara.com/tr/tr/vatkali-drapeli-midi-elbise-p04772242.html", "shop": 1}, {"id": "z03067206251", "name": "Pi̇li̇li̇ kollu mi̇ni̇ elbi̇se", "store": "Zara", "price": 2590.0, "cat": "Elbise", "type": "tee", "color": "#efeadf", "photo": "real/p/z03067206251.jpg", "img": "real/p/z03067206251e.jpg", "url": "https://www.zara.com/tr/tr/pile-kollu-mini-elbise-p07827777.html", "shop": 1}, {"id": "z05063202303", "name": "Drape yakali işiltili uzun elbi̇se", "store": "Zara", "price": 6290.0, "cat": "Elbise", "type": "tee", "color": "#c9a54a", "photo": "real/p/z05063202303.jpg", "img": "real/p/z05063202303e.jpg", "url": "https://www.zara.com/tr/tr/drapeli-ve-isiltili-uzun-elbise-p05063202.html", "shop": 1}, {"id": "z07800777800", "name": "Kolsuz mi̇ni̇ elbi̇se", "store": "Zara", "price": 2190.0, "cat": "Elbise", "type": "tee", "color": "#151515", "photo": "real/p/z07800777800.jpg", "img": "real/p/z07800777800.jpg", "url": "https://www.zara.com/tr/tr/kolsuz-mini-elbise-p07800777.html", "shop": 1}, {"id": "z07866888818", "name": "Di̇k yakali, çi̇zgi̇li̇, cepli̇ elbi̇se", "store": "Zara", "price": 2190.0, "cat": "Elbise", "type": "tee", "color": "#3c3c3c", "photo": "real/p/z07866888818.jpg", "img": "real/p/z07866888818e.jpg", "url": "https://www.zara.com/tr/tr/yuksek-yaka-cizgili-cepli-elbise-p07866888.html", "shop": 1}, {"id": "z04772226800", "name": "Haci̇mli̇ kollu mi̇ni̇ elbi̇se", "store": "Zara", "price": 2890.0, "cat": "Elbise", "type": "tee", "color": "#151515", "photo": "real/p/z04772226800.jpg", "img": "real/p/z04772226800e.jpg", "url": "https://www.zara.com/tr/tr/volumlu-kollu-mini-elbise-p04772226.html", "shop": 1}, {"id": "z09671581800", "name": "Dantelli̇ saten yüzeyli̇ elbi̇se", "store": "Zara", "price": 2590.0, "cat": "Elbise", "type": "tee", "color": "#151515", "photo": "real/p/z09671581800.jpg", "img": "real/p/z09671581800e.jpg", "url": "https://www.zara.com/tr/tr/dantelli-saten-yuzeyli-elbise-p09671581.html", "shop": 1}, {"id": "z01608301104", "name": "Yüksek bel barrel pantolon", "store": "Zara", "price": 1990.0, "cat": "Alt", "type": "tee", "color": "#8a8a8a", "photo": "real/p/z01608301104.jpg", "img": "real/p/z01608301104e.jpg", "url": "https://www.zara.com/tr/tr/yuksek-bel-barrel-pantolon-p01478301.html", "shop": 1}, {"id": "z08372242712", "name": "Beli̇ lasti̇kli̇ bol paçali pantolon", "store": "Zara", "price": 1690.0, "cat": "Alt", "type": "tee", "color": "#6b6a45", "photo": "real/p/z08372242712.jpg", "img": "real/p/z08372242712e.jpg", "url": "https://www.zara.com/tr/tr/elastik-belli-genis-paca-pantolon-p08372242.html", "shop": 1}, {"id": "z02008683505", "name": "Suni̇ deri̇ düz kesi̇m pantolon", "store": "Zara", "price": 2590.0, "cat": "Alt", "type": "tee", "color": "#6b6a45", "photo": "real/p/z02008683505.jpg", "img": "real/p/z02008683505e.jpg", "url": "https://www.zara.com/tr/tr/suni-deri-duz-kesim-pantolon-p02008683.html", "shop": 1}, {"id": "z04344242706", "name": "Zw collection geni̇ş paça pantolon", "store": "Zara", "price": 2890.0, "cat": "Alt", "type": "tee", "color": "#1d2a4d", "photo": "real/p/z04344242706.jpg", "img": "real/p/z04344242706e.jpg", "url": "https://www.zara.com/tr/tr/zw-collection-genis-paca-pantolon-p04344242.html", "shop": 1}, {"id": "z03581249800", "name": "Zw collection suni̇ deri̇ ankle pantolon", "store": "Zara", "price": 2190.0, "cat": "Alt", "type": "tee", "color": "#151515", "photo": "real/p/z03581249800.jpg", "img": "real/p/z03581249800e.jpg", "url": "https://www.zara.com/tr/tr/zw-collection-suni-deri-bilek-boy-pantolon-p03581249.html", "shop": 1}, {"id": "z01478130962", "name": "Yan kemer köprülü barrel pantolon", "store": "Zara", "price": 2190.0, "cat": "Alt", "type": "tee", "color": "#1d2a4d", "photo": "real/p/z01478130962.jpg", "img": "real/p/z01478130962e.jpg", "url": "https://www.zara.com/tr/tr/yan-koprulu-barrel-pantolon-p01478130.html", "shop": 1}, {"id": "s06392210001-a15", "name": "V yaka kısa elbise", "store": "Stradivarius", "price": 1890.0, "cat": "Elbise", "type": "tee", "color": "#4d4843", "photo": "real/p/s06392210001-a15.jpg", "img": "real/p/s06392210001-a15.jpg", "url": "https://www.stradivarius.com/tr/tr/v-yaka-k%C4%B1sa-elbise-l06392210", "shop": 1}, {"id": "s06399303001-a15", "name": "Suni deri midi elbise", "store": "Stradivarius", "price": 1890.0, "cat": "Elbise", "type": "tee", "color": "#5c5550", "photo": "real/p/s06399303001-a15.jpg", "img": "real/p/s06399303001-a15.jpg", "url": "https://www.stradivarius.com/tr/tr/suni-deri-midi-elbise-l06399303", "shop": 1}, {"id": "s06396650001-c1", "name": "Halter yaka suni deri kısa elbise", "store": "Stradivarius", "price": 1890.0, "cat": "Elbise", "type": "tee", "color": "#413f42", "photo": "real/p/s06396650001-c1.jpg", "img": "real/p/s06396650001-c1.jpg", "url": "https://www.stradivarius.com/tr/tr/halter-yaka-suni-deri-k%C4%B1sa-elbise-l06396650", "shop": 1}, {"id": "s08193560001-a15", "name": "Dantel detaylı asimetrik askılı elbise", "store": "Stradivarius", "price": 2890.0, "cat": "Elbise", "type": "tee", "color": "#cdc6c1", "photo": "real/p/s08193560001-a15.jpg", "img": "real/p/s08193560001-a15.jpg", "url": "https://www.stradivarius.com/tr/tr/dantel-detayl%C4%B1-asimetrik-ask%C4%B1l%C4%B1-elbise-l08193560", "shop": 1}, {"id": "s06377169451-a15", "name": "Desenli tül kısa elbise", "store": "Stradivarius", "price": 1390.0, "cat": "Elbise", "type": "tee", "color": "#473a38", "photo": "real/p/s06377169451-a15.jpg", "img": "real/p/s06377169451-a15.jpg", "url": "https://www.stradivarius.com/tr/tr/desenli-tul-k%C4%B1sa-elbise-l06377169", "shop": 1}, {"id": "s06398715650-a15", "name": "Uzun kollu tül kısa elbise", "store": "Stradivarius", "price": 1890.0, "cat": "Elbise", "type": "tee", "color": "#36262f", "photo": "real/p/s06398715650-a15.jpg", "img": "real/p/s06398715650-a15.jpg", "url": "https://www.stradivarius.com/tr/tr/uzun-kollu-tul-k%C4%B1sa-elbise-l06398715", "shop": 1}, {"id": "s06394205001-a15", "name": "Hakim yaka kısa elbise", "store": "Stradivarius", "price": 1890.0, "cat": "Elbise", "type": "tee", "color": "#473c38", "photo": "real/p/s06394205001-a15.jpg", "img": "real/p/s06394205001-a15.jpg", "url": "https://www.stradivarius.com/tr/tr/hakim-yaka-k%C4%B1sa-elbise-l06394205", "shop": 1}, {"id": "s07348319400-a15", "name": "Düşük bel barrel jean", "store": "Stradivarius", "price": 2190.0, "cat": "Alt", "type": "tee", "color": "#774a2e", "photo": "real/p/s07348319400-a15.jpg", "img": "real/p/s07348319400-a15.jpg", "url": "https://www.stradivarius.com/tr/tr/dusuk-bel-barrel-jean-l07348319", "shop": 1}, {"id": "s04615160250-c1", "name": "Döndürülmüş belli pantolon", "store": "Stradivarius", "price": 2890.0, "cat": "Alt", "type": "tee", "color": "#636268", "photo": "real/p/s04615160250-c1.jpg", "img": "real/p/s04615160250-c1.jpg", "url": "https://www.stradivarius.com/tr/tr/dondurulmus-belli-pantolon-l04615152", "shop": 1}, {"id": "s04536202202-c1", "name": "Çizgili geniş paça pantolon", "store": "Stradivarius", "price": 1890.0, "cat": "Alt", "type": "tee", "color": "#8a9198", "photo": "real/p/s04536202202-c1.jpg", "img": "real/p/s04536202202-c1.jpg", "url": "https://www.stradivarius.com/tr/tr/cizgili-genis-paca-pantolon-l04536202", "shop": 1}, {"id": "s07282460210-c1", "name": "Katlamalı belli felpa barrel pantolon", "store": "Stradivarius", "price": 1890.0, "cat": "Alt", "type": "tee", "color": "#d9d9db", "photo": "real/p/s07282460210-c1.jpg", "img": "real/p/s07282460210-c1.jpg", "url": "https://www.stradivarius.com/tr/tr/katlamal%C4%B1-belli-felpa-barrel-pantolon-l07282460", "shop": 1}, {"id": "b03909759800-p", "name": "Saten yüzeyli mini bandeau tulum", "store": "Bershka", "price": 2590.0, "cat": "Elbise", "type": "tee", "color": "#433c3f", "photo": "real/p/b03909759800-p.jpg", "img": "real/p/b03909759800-p.jpg", "url": "https://www.bershka.com/tr/saten-y%C3%BCzeyli-mini-bandeau-tulum-c0p231517318.html", "shop": 1}, {"id": "b03761222800-a3o", "name": "Pullu dantel askılı midi elbise", "store": "Bershka", "price": 3290.0, "cat": "Elbise", "type": "tee", "color": "#8b8582", "photo": "real/p/b03761222800-a3o.jpg", "img": "real/p/b03761222800-a3o.jpg", "url": "https://www.bershka.com/tr/pullu-dantel-ask%C4%B1l%C4%B1-midi-elbise-c0p232962118.html", "shop": 1}, {"id": "b04338662800-p", "name": "Vatkalı parıltılı mini elbise", "store": "Bershka", "price": 2190.0, "cat": "Elbise", "type": "tee", "color": "#262323", "photo": "real/p/b04338662800-p.jpg", "img": "real/p/b04338662800-p.jpg", "url": "https://www.bershka.com/tr/vatkal%C4%B1-par%C4%B1lt%C4%B1l%C4%B1-mini-elbise-c0p240147195.html", "shop": 1}, {"id": "b04161331800-p1", "name": "Işıltılı büzgülü mini elbise", "store": "Bershka", "price": 2890.0, "cat": "Elbise", "type": "tee", "color": "#534945", "photo": "real/p/b04161331800-p1.jpg", "img": "real/p/b04161331800-p1.jpg", "url": "https://www.bershka.com/tr/i%C5%9F%C4%B1lt%C4%B1l%C4%B1-b%C3%BCzg%C3%BCl%C3%BC-mini-elbise-c0p233109719.html", "shop": 1}, {"id": "b03712710251-p", "name": "Pullu sırt dekolteli mini elbise", "store": "Bershka", "price": 2890.0, "cat": "Elbise", "type": "tee", "color": "#b0989e", "photo": "real/p/b03712710251-p.jpg", "img": "real/p/b03712710251-p.jpg", "url": "https://www.bershka.com/tr/pullu-s%C4%B1rt-dekolteli-mini-elbise-c0p230006386.html", "shop": 1}, {"id": "b03683662800-p", "name": "Vücudu saran midi elbise", "store": "Bershka", "price": 2590.0, "cat": "Elbise", "type": "tee", "color": "#443a36", "photo": "real/p/b03683662800-p.jpg", "img": "real/p/b03683662800-p.jpg", "url": "https://www.bershka.com/tr/poliamid-v%C3%BCcudu-saran-midi-elbise-c0p232637581.html", "shop": 1}, {"id": "b04343662605-p", "name": "Işıltılı bardot yakalı mini elbise", "store": "Bershka", "price": 1690.0, "cat": "Elbise", "type": "tee", "color": "#594144", "photo": "real/p/b04343662605-p.jpg", "img": "real/p/b04343662605-p.jpg", "url": "https://www.bershka.com/tr/i%C5%9F%C4%B1lt%C4%B1l%C4%B1-bardot-yakal%C4%B1-mini-elbise-c0p236396815.html", "shop": 1}, {"id": "b04343662800-a2d", "name": "Bardot yakalı parlak mini elbise", "store": "Bershka", "price": 1690.0, "cat": "Elbise", "type": "tee", "color": "#443227", "photo": "real/p/b04343662800-a2d.jpg", "img": "real/p/b04343662800-a2d.jpg", "url": "https://www.bershka.com/tr/bardot-yakal%C4%B1-parlak-mini-elbise-c0p236396814.html", "shop": 1}, {"id": "h1373766002", "name": "Bağcık detaylı saten halter yaka üst", "store": "H&M", "price": 1249.0, "cat": "Üst", "type": "tee", "color": "#c3b398", "photo": "real/p/h1373766002.jpg", "img": "real/p/h1373766002.jpg", "url": "https://www2.hm.com/tr_tr/productpage.1373766002.html", "shop": 1}, {"id": "h1377339001", "name": "Pullu ve boyundan bağlı üst", "store": "H&M", "price": 1849.0, "cat": "Üst", "type": "tee", "color": "#120f0d", "photo": "real/p/h1377339001.jpg", "img": "real/p/h1377339001.jpg", "url": "https://www2.hm.com/tr_tr/productpage.1377339001.html", "shop": 1}, {"id": "h1379431001", "name": "İşlemeli ve askılı üst", "store": "H&M", "price": 3799.0, "cat": "Üst", "type": "tee", "color": "#3f362f", "photo": "real/p/h1379431001.jpg", "img": "real/p/h1379431001.jpg", "url": "https://www2.hm.com/tr_tr/productpage.1379431001.html", "shop": 1}, {"id": "h1363584001", "name": "Kolsuz dantel üst", "store": "H&M", "price": 1599.0, "cat": "Üst", "type": "tee", "color": "#746251", "photo": "real/p/h1363584001.jpg", "img": "real/p/h1363584001.jpg", "url": "https://www2.hm.com/tr_tr/productpage.1363584001.html", "shop": 1}, {"id": "h1377750003", "name": "Uzun kollu ve dantel detaylı üst", "store": "H&M", "price": 999.99, "cat": "Üst", "type": "tee", "color": "#7b5449", "photo": "real/p/h1377750003.jpg", "img": "real/p/h1377750003.jpg", "url": "https://www2.hm.com/tr_tr/productpage.1377750003.html", "shop": 1}, {"id": "h1379487003", "name": "Katmanlı görünümlü ince triko üst", "store": "H&M", "price": 1299.0, "cat": "Üst", "type": "tee", "color": "#4b4a4e", "photo": "real/p/h1379487003.jpg", "img": "real/p/h1379487003.jpg", "url": "https://www2.hm.com/tr_tr/productpage.1379487003.html", "shop": 1}, {"id": "h1385730001", "name": "Lastik örgülü polo üst", "store": "H&M", "price": 1299.0, "cat": "Üst", "type": "tee", "color": "#76726e", "photo": "real/p/h1385730001.jpg", "img": "real/p/h1385730001.jpg", "url": "https://www2.hm.com/tr_tr/productpage.1385730001.html", "shop": 1}, {"id": "h0963662139", "name": "Pamuklu tişört", "store": "H&M", "price": 499.99, "cat": "Üst", "type": "tee", "color": "#a0a5a7", "photo": "real/p/h0963662139.jpg", "img": "real/p/h0963662139.jpg", "url": "https://www2.hm.com/tr_tr/productpage.0963662139.html", "shop": 1}];
+FEED.unshift(...SHOPFEED);
+const BUILTIN=[{id:'um1',k:'u1',img:'real/u1.jpg',label:'Selin'},{id:'um2',k:'u2',img:'real/u2.jpg',label:'Leyla'},{id:'um3',k:'u3',img:'real/u3.jpg',label:'Ada'},{id:'um4',k:'u4',img:'real/u4.jpg',label:'Can'},{id:'um5',k:'u5',img:'real/u5.jpg',label:'Emre'},{id:'um6',k:'u6',img:'real/u6.jpg',label:'Kerem'},{id:'bm1',k:'00034',img:'real/h_00034.jpg',label:'Ela'},{id:'bm2',k:'01992',img:'real/h_01992.jpg',label:'Defne'},{id:'bm3',k:'00035',img:'real/h_00035.jpg',label:'Nil'}];
+const PRE=new Set(/*PRE*/['00034_04469','00034_09133','00034_09176','00034_09236','00034_09263','00034_09290','00034_10165','00035_04469','00035_09133','00035_09176','00035_09236','00035_09290','00035_09305','01992_04469','01992_09176','01992_09236','01992_09256','01992_09263','01992_09290','01992_09305','01992_10165']);
+function autoReal(){const b=BUILTIN.find(m=>m.id===ST.profile.activeModel);const gs=cur.filter(l=>l.g.img);if(b&&gs.length===1&&gs[0].g.pid&&PRE.has(b.k+'_'+gs[0].g.pid)){REAL={url:'real/r_'+b.k+'_'+gs[0].g.pid+'.jpg',ids:[gs[0].g.id],auto:1};return}if(gs.length&&gs.every(l=>l.g.shop)){const bp=basePhoto();if(bp){REAL={url:bp,ids:gs.map(l=>l.g.id),auto:1,pending:1};return}}if(REAL&&REAL.auto)REAL=null}
+
+const LIGHTS=[['gun','Gün ışığı','#ffd98a'],['beyaz','Beyaz ışık','#e8f1ff'],['aksam','Akşam','#ff9a5a'],['magaza','Mağaza','#fff6e6'],['gece','Gece','#6a4cff']];
+const LNAME=Object.fromEntries(LIGHTS.map(l=>[l[0],l[1]]));
+const MEAS=[['boy','Boy (cm)',140,200],['kilo','Kilo (kg)',35,150],['gogus','Göğüs (cm)',60,150],['bel','Bel (cm)',50,140],['basen','Basen (cm)',70,160],['omuz','Omuz (cm)',30,60]];
+const OCC=['Günlük','İş','Düğün / davet','Akşam yemeği','İlk buluşma','Tatil','Spor'];
+
+/* ---------- store ---------- */
+const ST={profile:{id:'profile',kind:'profile',name:'',budget:3000,m:{boy:165,kilo:60,gogus:88,bel:70,basen:96,omuz:40},skin:'#e8c4a8',hair:'#2b1d18',theme:'sys',photo:'',face:'',hairStyle:'orta',faceKP:null,tryonUrl:'',tryonKey:'',models:[],activeModel:'me'},tries:[],items:[],outfits:[],exps:[],colls:[]};
+if(!ST.profile.photo&&(!ST.profile.activeModel||ST.profile.activeModel==='me'))ST.profile.activeModel='um1';
+const LIST={try:'tries',item:'items',outfit:'outfits',exp:'exps',coll:'colls'};
+const LK='aynam-v1';
+let DB=null,BASE='',ASSETS=null,AI=null,AIIMG=false;
+const all=()=>[ST.profile,...ST.tries,...ST.items,...ST.outfits,...ST.exps,...ST.colls];
+function apply(docs){ST.tries=[];ST.items=[];ST.outfits=[];ST.exps=[];ST.colls=[];for(const d of docs){if(!d||!d.kind)continue;if(d.kind==='profile')ST.profile={...ST.profile,...d,m:{...ST.profile.m,...(d.m||{})}};else if(LIST[d.kind])ST[LIST[d.kind]].push(d)}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({docs:all()}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d&&d.docs)apply(d.docs)}catch(e){}
+if(!ST.profile.photo&&(!ST.profile.activeModel||ST.profile.activeModel==='me'))ST.profile.activeModel='um1';
+async function put(d){if(d.kind!=='profile'){const a=ST[LIST[d.kind]];const i=a.findIndex(x=>x.id===d.id);if(i>=0)a[i]=d;else a.push(d)}saveLocal();if(DB){try{await DB.doc(BASE+'/'+d.id).set(JSON.parse(JSON.stringify(d)))}catch(e){toast('Buluta kaydedilemedi, bu cihazda duruyor')}}}
+async function del(d){const a=ST[LIST[d.kind]];const i=a.findIndex(x=>x.id===d.id);if(i>=0)a.splice(i,1);saveLocal();if(DB){try{await DB.doc(BASE+'/'+d.id).delete()}catch(e){}}}
+let pT=null;function saveProfile(){clearTimeout(pT);pT=setTimeout(()=>put(ST.profile),600)}
+
+/* ---------- helpers ---------- */
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function shade(h,f){h=hexOk(h);const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+const slotOf=g=>SLOT[g.cat]||'acc';
+function garSVG(g,fit){const s=slotOf(g),b=BOX[s],t=P[g.type]?g.type:DEFTYPE[g.cat]||'tee';const c=hexOk(g.color),c2=hexOk(g.color2||'#f4f4f4'),d=shade(c,-.4),id='p'+Math.random().toString(36).slice(2,8);let pat='';
+ if(g.pattern==='stripe')pat=`<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${c}"/><rect width="12" height="5" fill="${c2}"/></pattern>`;
+ else if(g.pattern==='dot')pat=`<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="${c}"/><circle cx="7" cy="7" r="2.6" fill="${c2}"/></pattern>`;
+ else if(g.pattern==='check')pat=`<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${c}"/><rect width="16" height="6" fill="${c2}" opacity=".45"/><rect width="6" height="16" fill="${c2}" opacity=".45"/></pattern>`;
+ return `<svg viewBox="${b.join(' ')}" ${fit?'':'preserveAspectRatio="none"'} xmlns="http://www.w3.org/2000/svg"><defs>${pat}<linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient></defs><path d="${P[t]}" fill="${pat?`url(#${id})`:c}" stroke="${d}" stroke-width="1.5" stroke-linejoin="round"/><path d="${P[t]}" fill="url(#${id}s)"/>${DET[t]?`<path d="${DET[t]}" fill="none" stroke="${d}" stroke-width="1.6"/>`:''}</svg>`}
+const safeImg=u=>/^(data:image\/|\/_blob\/|blob:|real\/[\w-]+(\/[\w-]+)?\.(jpg|png)$)/.test(u||'')?u:'';
+const garHTML=(g,fit)=>g.img&&safeImg(g.img)?`<img src="${esc(safeImg(g.img))}" alt="">`:garSVG(g,fit);
+const MANNEQUIN=`<svg viewBox="0 0 300 600" xmlns="http://www.w3.org/2000/svg"><g fill="#efe3da" stroke="#c9b3a6" stroke-width="1.5"><ellipse cx="150" cy="62" rx="30" ry="36"/><path d="M139 92h22v28h-22z"/><path d="M88 132Q70 140 66 200L58 320Q60 334 70 332L80 210Q86 180 96 165Z"/><path d="M212 132Q230 140 234 200L242 320Q240 334 230 332L220 210Q214 180 204 165Z"/><path d="M96 315L148 318L144 470L140 565L118 565L112 470Z"/><path d="M204 315L152 318L156 470L160 565L182 565L188 470Z"/><path d="M95 128Q150 112 205 128L214 140Q206 200 196 250Q208 285 206 320L94 320Q92 285 104 250Q94 200 86 140Z"/></g><g fill="#e2d1c5"><ellipse cx="128" cy="572" rx="16" ry="8"/><ellipse cx="172" cy="572" rx="16" ry="8"/></g></svg>`;
+function sizeFor(m){const g=+m.gogus||88,h=+m.basen||96;const k=Math.max([84,88,92,98,104,999].findIndex(v=>g<v),[90,94,98,104,110,999].findIndex(v=>h<v));return ['XS (34)','S (36)','M (38)','L (40)','XL (42)','XXL (44)'][k]}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+const b2url=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function blobToCanvas(blob,max){const u=URL.createObjectURL(blob);try{const im=await loadImg(u);const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}}
+function cutBg(c){const x=c.getContext('2d'),w=c.width,h=c.height,im=x.getImageData(0,0,w,h),d=im.data;const cs=[0,w-1,(h-1)*w,(h-1)*w+w-1];let r=0,g=0,b=0;cs.forEach(i=>{r+=d[i*4];g+=d[i*4+1];b+=d[i*4+2]});r/=4;g/=4;b/=4;
+ const seen=new Uint8Array(w*h),st=[];const near=i=>{const dr=d[i*4]-r,dg=d[i*4+1]-g,db=d[i*4+2]-b;return dr*dr+dg*dg+db*db<52*52};
+ for(let i=0;i<w;i++){st.push(i,(h-1)*w+i)}for(let j=0;j<h;j++){st.push(j*w,j*w+w-1)}
+ while(st.length){const i=st.pop();if(seen[i])continue;seen[i]=1;if(!near(i))continue;d[i*4+3]=0;const px=i%w;if(px>0)st.push(i-1);if(px<w-1)st.push(i+1);if(i>=w)st.push(i-w);if(i<w*h-w)st.push(i+w)}
+ let x0=w,y0=h,x1=0,y1=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>20){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+ x.putImageData(im,0,0);if(x1<=x0||y1<=y0)return c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o}
+function avgColor(c){const t=document.createElement('canvas');t.width=t.height=24;const x=t.getContext('2d');x.drawImage(c,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>100){r+=d[i];g+=d[i+1];b+=d[i+2];n++}if(!n)return'#888888';return'#'+[r,g,b].map(v=>pad(Math.round(v/n).toString(16))).join('')}
+async function storeImg(blob){if(ASSETS){try{const a=await ASSETS.upload(blob);if(a&&a.id)return'/_blob/'+a.id}catch(e){}}return b2url(blob)}
+function pickFile(){return new Promise(res=>{const f=$('#fileIn');f.value='';f.onchange=()=>res(f.files[0]||null);f.click()})}
+function parseLink(u){let url;try{url=new URL(u.trim())}catch(e){return null}if(!/^https?:$/.test(url.protocol))return null;const host=url.hostname.replace(/^www\.|^m\./,'');let store=host.split('.')[0];for(const[k,v]of Object.entries(SHOPS))if(host.includes(v.split('.')[0]))store=k;if(store===host.split('.')[0])store=store.charAt(0).toUpperCase()+store.slice(1);
+ const segs=url.pathname.split('/').map(s=>decodeURIComponent(s)).filter(s=>/[a-zçğıöşü]{3}/i.test(s));let slug=segs.sort((a,b)=>b.length-a.length)[0]||'';slug=slug.replace(/\.html?$/,'').replace(/-p-\d+.*$/,'').replace(/[-_+]/g,' ').replace(/\b[a-z]*\d[\w]*\b/gi,'').replace(/\s+/g,' ').trim();
+ const name=slug?slug.split(' ').slice(0,6).map(w=>w.charAt(0).toLocaleUpperCase('tr')+w.slice(1)).join(' '):'Yeni ürün';const low=(slug+' '+url.pathname).toLocaleLowerCase('tr');
+ let cat='Üst',type='tee';const R=[[/elbise|dress|tulum/,'Elbise','dress'],[/etek|skirt/,'Alt','skirt'],[/pantolon|jean|şort|sort|tayt|pants|trouser|eşofman/,'Alt','pants'],[/ceket|mont|kaban|trenç|trenc|blazer|jacket|coat|hırka|hirka|yelek/,'Dış giyim','jacket'],[/ayakkab|bot|sneaker|topuk|sandalet|çizme|cizme|loafer|shoe/,'Ayakkabı','shoe'],[/çanta|canta|kolye|şapka|sapka|bag|küpe|kemer|atkı/,'Aksesuar','bag'],[/gömlek|gomlek|shirt|bluz/,'Üst','shirt'],[/kazak|triko|sweat|süveter/,'Üst','sweater']];
+ for(const[re,c,t]of R)if(re.test(low)){cat=c;type=t;break}return{link:url.href,store,name,cat,type}}
+
+/* ---------- capabilities ---------- */
+(async()=>{if(!window.claude||!claude.use)return;
+ claude.use('sample').then(async s=>{if(!s)return;AI=s;document.body.classList.remove('ai-off');try{const l=await s.limits();AIIMG=!!(l&&l.images)}catch(e){}renderDolap()}).catch(()=>{});
+ claude.use('assets').then(a=>{ASSETS=a||null}).catch(()=>{});
+ try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const base='data/users/'+id;const snap=await db.collection(base).get();
+  if(snap.docs.length){apply(snap.docs.map(s=>JSON.parse(JSON.stringify(s.data()))));DB=db;BASE=base;saveLocal();renderAll()}
+  else if(!(snap.metadata&&snap.metadata.fromCache)){DB=db;BASE=base;for(const d of all()){if(d.kind==='profile'&&!d.name&&!d.photo)continue;try{await db.doc(base+'/'+d.id).set(JSON.parse(JSON.stringify(d)))}catch(e){}}}
+ }catch(e){}})();
+
+/* ---------- theme ---------- */
+function applyTheme(){const t=ST.profile.theme||'sys';document.body.classList.toggle('t-light',t==='light');document.body.classList.toggle('t-dark',t==='dark');$$('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===t))}
+
+/* ---------- routing ---------- */
+let view='kabin';
+function go(v){if(v==='hesabim'){openDrawer();return}if(!['kabin','denediklerim','dolabim'].includes(v))v='kabin';view=v;$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('nav.bot button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#subt').textContent={kabin:'Sanal kabin',denediklerim:'Denediklerim',dolabim:'Dolabım'}[v];if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='denediklerim')renderTries();if(v==='dolabim')renderDolap();if(v==='kabin'&&mode==='3d')init3D();window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ---------- KABIN ---------- */
+let cur=[],sel=null,cmp=50,light='gun',mode='photo',feedCat='Hepsi';
+const stage=$('#stage');
+let REAL=null;
+function realOn(){return REAL&&cur.length&&REAL.ids.length===cur.filter(l=>l.g.img).length&&REAL.ids.every(id=>cur.some(l=>l.g.id===id))}
+function renderBase(){autoReal();const p=basePhoto();const h=p?`<img src="${esc(p)}" alt="Fotoğrafın">`:MANNEQUIN;const ro=realOn();$('#tagA').textContent=ro&&REAL.pending?'Giydirme sırada':'Sonra';$('#baseA').innerHTML=ro?`<img src="${esc(safeImg(REAL.url))}" alt="Giydirilmiş halin">`:h;$('#baseB').innerHTML=h;$('#layers').hidden=!!ro;$('#nophoto').hidden=!!p||mode==='3d';renderModels()}
+function renderLayers(){renderBase();cur.sort((a,b)=>ZORD.indexOf(a.slot)-ZORD.indexOf(b.slot));$('#layers').innerHTML=cur.map((l,i)=>`<div class="layer${l===sel?' sel':''}" data-i="${i}" style="left:${l.x/3}%;top:${l.y/6}%;width:${l.w/3}%;height:${l.h/6}%;transform:rotate(${l.r}deg) scale(${l.s})">${garHTML(l.g)}</div>`).join('');
+ $('#onList').innerHTML=cur.length?cur.map((l,i)=>`<button data-sel="${i}" aria-pressed="${l===sel}">${esc(l.g.name)} <b data-rm="${i}" aria-label="Çıkar" role="button">×</b></button>`).join(''):'<span class="note">Henüz bir şey denemedin. Aşağıdan seç ya da link yapıştır.</span>';
+ $('#sliders').hidden=!sel||mode==='3d';if(sel){$('#sScale').value=Math.round(sel.s*100);$('#sRot').value=sel.r}
+ $('#tagB').hidden=$('#tagA').hidden=$('#handle').hidden=mode==='3d'||!cur.length;stage.style.setProperty('--cmp',(cur.length?cmp:0)+'%');
+ if(mode==='3d'&&T)build3D()}
+function tryOn(g,quiet){const slot=slotOf(g);cur=cur.filter(l=>l.slot!==slot&&!(slot==='dress'&&(l.slot==='top'||l.slot==='bottom'))&&!((slot==='top'||slot==='bottom')&&l.slot==='dress'));const b=BOX[slot];const l={g,slot,x:b[0],y:b[1],w:b[2],h:b[3],s:1,r:0};
+ if(g.img&&g.ar){const fh=b[2]/g.ar;if(fh<b[3]){l.h=fh}else{l.w=b[3]*g.ar;l.x=b[0]+(b[2]-l.w)/2}}
+ cur.push(l);sel=l;if(cmp<15||cmp>85)cmp=50;renderLayers();
+ const ex=ST.tries.find(t=>t.g.id===g.id);const t=ex?{...ex,date:new Date().toISOString(),light}:{id:'t'+nid(),kind:'try',g,date:new Date().toISOString(),light,bought:false};put(t);
+ if(!quiet){toast(g.name+' denendi');if(view!=='kabin')go('kabin');if(innerWidth<880)stage.scrollIntoView({behavior:'smooth',block:'center'})}}
+function renderLights(){$('#lights').innerHTML=LIGHTS.map(l=>`<button data-light="${l[0]}" aria-pressed="${l[0]===light}"><i style="background:${l[2]}"></i>${l[1]}</button>`).join('');stage.dataset.l=light;if(T)light3D()}
+const SRV=()=>ST.profile.tryonUrl||'',SK=()=>encodeURIComponent(ST.profile.tryonKey||'');
+const imgUrl=u=>SRV()+'/img?k='+SK()+'&u='+encodeURIComponent(u);
+const COLORS=[['Siyah','#151515'],['Beyaz','#f4f2ee'],['Gri','#8a8a8a'],['Bej','#d8c3a5'],['Kahve','#6b4f3a'],['Kırmızı','#b3261e'],['Bordo','#6e1a2e'],['Pembe','#eaa7b8'],['Mor','#6a4ce2'],['Mavi','#3b6fb0'],['Lacivert','#1d2a4d'],['Yeşil','#1f6f5c'],['Sarı','#e6c229'],['Turuncu','#d98c5f']];
+function colorName(hx){hx=hexOk(hx);const v=parseInt(hx.slice(1),16),r=v>>16,g=v>>8&255,b=v&255;let best='',bd=1e9;for(const[n,c]of COLORS){const w=parseInt(c.slice(1),16),dd=(r-(w>>16))**2+(g-(w>>8&255))**2+(b-(w&255))**2;if(dd<bd){bd=dd;best=n}}return best}
+let fq='',fColor='',fSize=false;
+const mySize=()=>{const s=sizeFor(ST.profile.m);return{l:s.split(' ')[0],n:(s.match(/\d+/)||[''])[0]}};
+let RF={key:'',items:null,err:''};
+const feedKey=()=>[SRV(),feedCat,fq,fColor,fSize].join('|');
+async function loadRealFeed(){const k=feedKey();if(RF.key===k)return;RF={key:k,items:null,err:''};const ms=mySize();try{const r=await fetch(SRV()+'/feed?k='+SK()+'&cat='+encodeURIComponent(feedCat)+'&q='+encodeURIComponent(fq)+'&color='+encodeURIComponent(fColor)+(fSize?'&size='+encodeURIComponent(ms.l+','+ms.n):''));const j=await r.json();if(!r.ok)throw new Error(j.error||'');RF.items=(j.items||[]).filter(i=>/^https:\/\//.test(i.url||'')&&/^https?:\/\//.test(i.image||''));RF.total=j.total||0}catch(e){RF.err='x';RF.items=[]}if(RF.key===k)renderFeed()}
+const skel=n=>Array.from({length:n},()=>'<div class="gcard skel"><div class="th"></div><div class="bd"><i></i><i></i></div></div>').join('');
+const saveBtn=k=>`<button class="ic" data-save="${esc(k)}" aria-label="Koleksiyona kaydet" title="Koleksiyona kaydet"><svg viewBox="0 0 24 24" fill="${inAnyColl(k)?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>`;
+function renderFilters(){$('#feedF').innerHTML=['Hepsi',...CATS.slice(0,6)].map(c=>`<button class="chip" data-feedcat="${esc(c)}" aria-pressed="${c===feedCat}">${esc(c)}</button>`).join('');
+ $('#fColors').innerHTML=`<button class="chip" data-fsize aria-pressed="${fSize}">Bedenim ${esc(mySize().l)}</button>`+COLORS.map(([n,c])=>`<button class="sw" data-fcolor="${n}" aria-pressed="${n===fColor}" title="${n}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}
+function renderFeed(){renderFilters();
+ if(SRV()){if(RF.key!==feedKey())loadRealFeed();if(!RF.items){$('#feed').innerHTML=skel(6);return}
+  if(RF.items.length){$('#feedNote').textContent='Ortak mağazalardan gerçek ürünler'+(RF.total?` · ${RF.total} ürün`:'')+'. Fiyatlar mağazadan güncellenir.';
+   $('#feed').innerHTML=RF.items.map((f,i)=>`<div class="gcard"><div class="th ph">${saveBtn('real:'+i)}<img src="${esc(imgUrl(f.image))}" alt="${esc(f.name)}" loading="lazy" onload="this.classList.add('in')"></div><div class="bd"><div class="nm">${esc(f.name)}</div><div class="meta"><span>${esc(f.store)}</span><b>${f.price?tl(f.price):''}</b></div><div class="acts"><button class="btn sm pri" data-tryreal="${i}">Dene</button><a class="btn sm" href="${esc(f.url)}" target="_blank" rel="noopener">Mağaza</a></div></div></div>`).join('');return}
+  if(!RF.err&&(fq||fColor||fSize)){$('#feed').innerHTML='<div class="empty">Bu filtrelere uyan ürün yok. Filtreleri gevşet.</div>';return}}
+ $('#feedNote').textContent=SRV()?'Sunucuya henüz ürün listesi eklenmedi, şimdilik örnek gerçek ürünler. Yapıştırdığın linkin gerçek fotoğrafı gelir.':'Zara, Stradivarius, Bershka ve H&M\'den gerçek ürünler, fiyatlar 16 Aralık\'taki mağaza fiyatı. Örnek ürünler hazır modellerde (Ela, Defne, Nil) gerçekçi giydirilmiş görünür.';
+ const q=fq.toLocaleLowerCase('tr');const list=FEED.filter(f=>(feedCat==='Hepsi'||f.cat===feedCat)&&(!q||f.name.toLocaleLowerCase('tr').includes(q)||f.store.toLocaleLowerCase('tr').includes(q))&&(!fColor||colorName(f.color)===fColor));
+ $('#feed').innerHTML=list.length?list.map(f=>`<div class="gcard"><div class="th ph">${saveBtn('feed:'+f.id)}${f.photo?`<img src="${f.photo}" alt="${esc(f.name)}" loading="lazy" onload="this.classList.add('in')">`:garSVG(f,1)}</div><div class="bd"><div class="nm">${esc(f.name)}</div><div class="meta"><span>${esc(f.store)}</span><b>${tl(f.price)}</b></div><div class="acts"><button class="btn sm pri" data-tryfeed="${f.id}">Dene</button><a class="btn sm" href="${f.url?esc(f.url):'https://www.google.com/search?q='+encodeURIComponent(f.store+' '+f.name)}" target="_blank" rel="noopener">Mağaza</a></div></div></div>`).join(''):'<div class="empty">Bu filtrelere uyan ürün yok.</div>'}
+let fqT=null;$('#fq').addEventListener('input',e=>{clearTimeout(fqT);fqT=setTimeout(()=>{fq=e.target.value.trim();renderFeed()},300)});
+
+/* ---------- models (own photo or ready model) ---------- */
+const basePhoto=()=>{const p=ST.profile,a=p.activeModel;const bm=BUILTIN.find(m=>m.id===a);if(bm)return bm.img;if(a&&a!=='me'){const m=(p.models||[]).find(x=>x.id===a);if(m&&safeImg(m.img))return safeImg(m.img)}return safeImg(p.photo)};
+function renderModels(){const p=ST.profile,ms=p.models||[],a=p.activeModel||'me';$('#models').hidden=mode==='3d';
+ $('#models').innerHTML=`<button class="mdl" data-model="me" aria-pressed="${a==='me'}" title="Ben">${safeImg(p.photo)?`<img src="${esc(safeImg(p.photo))}" alt="">`:'<span>Ben</span>'}</button>`+BUILTIN.map(m=>`<button class="mdl" data-model="${m.id}" aria-pressed="${a===m.id}" title="${m.label}"><img src="${m.img}" alt="${m.label}"></button>`).join('')+ms.map(m=>`<button class="mdl" data-model="${esc(m.id)}" aria-pressed="${a===m.id}" title="${esc(m.label)}"><img src="${esc(safeImg(m.img))}" alt="${esc(m.label)}"></button>`).join('')+`<button class="mdl add" data-act="newModel" aria-label="Model ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`}
+function openNewModel(){showModal(`<div class="sheet" role="dialog" aria-label="Model ekle"><header><div><h3>Model ekle</h3><div class="note">Boydan, düz duran bir fotoğraf en iyi sonucu verir</div></div>${X}</header><div class="body">
+ <p class="note" style="margin:0">Hazır mankenlerden birini seçebilir ya da kendi boy fotoğrafını ekleyebilirsin. Tamamen ücretsiz.</p>
+ <div class="row"><button class="btn pri" id="nmUp">Fotoğraftan model ekle</button></div></div></div>`);
+ $('#nmUp').onclick=async()=>{const f=await pickFile();if(!f)return;try{const c=await blobToCanvas(f,1100);const img=await storeImg(await toBlob(c,'image/jpeg',.88));addModel(img,'Model')}catch(e){toast('Fotoğraf eklenemedi')}}}
+async function addModel(img,label){const p=ST.profile;p.models=[...(p.models||[]),{id:'m'+nid(),img,label}].slice(-8);p.activeModel=p.models[p.models.length-1].id;await put(p);closeModal();REAL=null;renderBase();renderModels();toast('Model hazır')}
+
+/* ---------- collections ---------- */
+const collKey=(t,id)=>t+':'+id;
+function inAnyColl(k){return ST.colls.some(c=>c.entries.some(e=>e.k===k))}
+function entryFromKey(k){const[t,id]=[k.slice(0,k.indexOf(':')),k.slice(k.indexOf(':')+1)];if(t==='real'){const f=RF.items&&RF.items[+id];return f?{k:'prod:'+f.url,t:'prod',p:{name:f.name,price:f.price,store:f.store,url:f.url,image:f.image,cat:f.cat,id:f.id}}:null}return{k,t,id}}
+function openSave(k){const en=entryFromKey(k);if(!en)return;const key=en.k;showModal(`<div class="sheet" role="dialog" aria-label="Koleksiyona kaydet"><header><h3>Koleksiyona kaydet</h3>${X}</header><div class="body">
+ <div id="clist" style="display:grid;gap:8px">${ST.colls.length?ST.colls.map(c=>`<label class="row" style="flex-wrap:nowrap;color:var(--ink);font-size:16px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:10px 12px"><input type="checkbox" data-cid="${esc(c.id)}" ${c.entries.some(e=>e.k===key)?'checked':''} style="width:auto"> ${esc(c.name)} <span class="note" style="margin-left:auto">${c.entries.length}</span></label>`).join(''):'<p class="note" style="margin:0">Henüz koleksiyonun yok. Aşağıdan ilkini oluştur, örneğin "Tatil" ya da "Düğün".</p>'}</div>
+ <form class="chatin" id="cnew"><input id="cname" placeholder="Yeni koleksiyon adı" maxlength="40" aria-label="Yeni koleksiyon adı"><button class="btn" type="submit">Oluştur</button></form></div><footer><button class="btn pri" data-act="closeModal">Tamam</button></footer></div>`);
+ $('#clist').onchange=async e=>{const id=e.target.dataset.cid;const c=ST.colls.find(x=>x.id===id);if(!c)return;const entries=e.target.checked?[...c.entries.filter(x=>x.k!==key),en]:c.entries.filter(x=>x.k!==key);await put({...c,entries});renderFeed();renderTries();renderDolap()};
+ $('#cnew').onsubmit=async e=>{e.preventDefault();const n=$('#cname').value.trim();if(!n)return;await put({id:'c'+nid(),kind:'coll',name:n,entries:[en],date:today()});closeModal();toast(`"${n}" koleksiyonuna kaydedildi`);renderFeed();renderTries();renderDolap()}}
+function entryView(e){if(e.t==='feed'){const f=FEED.find(x=>x.id===e.id);return f&&{name:f.name,sub:f.store,th:garSVG(f,1),g:f}}
+ if(e.t==='prod')return{name:e.p.name,sub:e.p.store,th:SRV()?`<img src="${esc(imgUrl(e.p.image))}" alt="" style="object-fit:cover">`:'',prod:e.p};
+ if(e.t==='try'){const t=ST.tries.find(x=>x.id===e.id);return t&&{name:t.g.name,sub:'Deneme',th:t.snap&&safeImg(t.snap)?`<img src="${esc(safeImg(t.snap))}" alt="">`:garHTML(t.g,1),g:t.g}}
+ if(e.t==='item'){const i=ST.items.find(x=>x.id===e.id);return i&&{name:i.g.name,sub:'Dolabım',th:garHTML(i.g,1),g:i.g}}
+ if(e.t==='outfit'){const o=ST.outfits.find(x=>x.id===e.id);if(!o)return null;const its=o.ids.map(id=>ST.items.find(x=>x.id===id)).filter(Boolean);return{name:o.name,sub:'Kombin',th:`<div class="mini4">${its.slice(0,4).map(i=>`<div>${garHTML(i.g,1)}</div>`).join('')}</div>`,ids:o.ids}}return null}
+let openColl=null,cdelArm='';
+function renderColls(){const box=$('#colls');if(openColl){const c=ST.colls.find(x=>x.id===openColl);if(!c){openColl=null;return renderColls()}const vs=c.entries.map(e=>[e,entryView(e)]).filter(x=>x[1]);
+  box.innerHTML=`<div class="sechead" style="grid-column:1/-1"><div class="row"><button class="btn sm" data-collback>Geri</button><h3>${esc(c.name)}</h3></div><button class="btn sm danger" data-colldel="${esc(c.id)}">Koleksiyonu sil</button></div>`+(vs.length?vs.map(([e,v],i)=>`<div class="gcard"><div class="th">${v.th}</div><div class="bd"><div class="nm">${esc(v.name)}</div><div class="meta"><span>${esc(v.sub)}</span></div><div class="acts"><button class="btn sm pri" data-colltry="${i}">Dene</button><button class="btn sm" data-collrm="${i}">Çıkar</button></div></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">Bu koleksiyon boş. Ürün kartlarındaki kaydet simgesiyle ekle.</div>');return}
+ box.innerHTML=ST.colls.length?ST.colls.map(c=>{const vs=c.entries.map(entryView).filter(Boolean);return`<button class="gcard outfit coll" data-collopen="${esc(c.id)}"><div class="th">${vs.slice(0,4).map(v=>`<div>${v.th}</div>`).join('')||'<div></div>'}</div><div class="bd"><div class="nm">${esc(c.name)}</div><div class="note">${c.entries.length} kayıt</div></div></button>`}).join(''):'<div class="empty" style="grid-column:1/-1">Henüz koleksiyonun yok. Bir ürünü, denemeyi ya da kombini kaydet simgesiyle "Tatil", "Düğün" gibi isimli koleksiyonlara ekleyebilirsin.</div>'}
+
+// drag garments & compare handle
+let drag=null;
+stage.addEventListener('pointerdown',e=>{if(mode==='3d')return;const hb=e.target.closest('.handle button');if(hb){drag={t:'h'};hb.setPointerCapture(e.pointerId);e.preventDefault();return}
+ const ly=e.target.closest('.layer');if(ly){const l=cur[+ly.dataset.i];sel=l;drag={t:'l',l,sx:e.clientX,sy:e.clientY,ox:l.x,oy:l.y};stage.setPointerCapture(e.pointerId);renderLayers();e.preventDefault()}});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundingClientRect();if(drag.t==='h'){cmp=clamp((e.clientX-r.left)/r.width*100,0,100);stage.style.setProperty('--cmp',cmp+'%');return}
+ const k=300/r.width;drag.l.x=drag.ox+(e.clientX-drag.sx)*k;drag.l.y=drag.oy+(e.clientY-drag.sy)*k;const el=$(`.layer[data-i="${cur.indexOf(drag.l)}"]`);if(el){el.style.left=drag.l.x/3+'%';el.style.top=drag.l.y/6+'%'}});
+['pointerup','pointercancel'].forEach(ev=>stage.addEventListener(ev,()=>{drag=null}));
+$('#handle button').addEventListener('pointermove',e=>{if(drag&&drag.t==='h'){const r=stage.getBoundingClientRect();cmp=clamp((e.clientX-r.left)/r.width*100,0,100);stage.style.setProperty('--cmp',cmp+'%')}});
+$('#handle button').addEventListener('pointerup',()=>{drag=null});
+$('#handle button').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){cmp=clamp(cmp+(e.key==='ArrowLeft'?-5:5),0,100);stage.style.setProperty('--cmp',cmp+'%');e.preventDefault()}});
+$('#sScale').addEventListener('input',e=>{if(!sel)return;sel.s=e.target.value/100;const el=$(`.layer[data-i="${cur.indexOf(sel)}"]`);if(el)el.style.transform=`rotate(${sel.r}deg) scale(${sel.s})`});
+$('#sRot').addEventListener('input',e=>{if(!sel)return;sel.r=+e.target.value;const el=$(`.layer[data-i="${cur.indexOf(sel)}"]`);if(el)el.style.transform=`rotate(${sel.r}deg) scale(${sel.s})`});
+function setMode(m){mode=m;$('#mPhoto').setAttribute('aria-pressed',m==='photo');$('#m3d').setAttribute('aria-pressed',m==='3d');$('#three').hidden=m!=='3d';$('#ov3d').hidden=m!=='3d';$('#hint').textContent=m==='3d'?'Çevir; çift dokunarak yüzüne yakınlaş':'Parçayı sürükleyerek yerleştir';renderBase();renderLayers();if(m==='3d')init3D()}
+$('#mPhoto').onclick=()=>setMode('photo');$('#m3d').onclick=()=>setMode('3d');
+
+// snapshot
+async function makeSnap(){if(mode==='3d'&&T){T.R.render(T.scene,T.cam);return toBlob(T.R.domElement,'image/jpeg',.85)}
+ const W=600,H=1200,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#7a2a3f';x.fillRect(0,0,W,H);const f={gun:'brightness(1.06) saturate(1.06)',beyaz:'brightness(1.1) contrast(1.06) saturate(.88)',aksam:'sepia(.25) saturate(1.25) brightness(.96)',magaza:'contrast(1.12) brightness(1.04)',gece:'brightness(.78) saturate(1.3)'}[light];try{x.filter=f}catch(e){}
+ const svgImg=async s=>{const u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));try{return await loadImg(u)}finally{setTimeout(()=>URL.revokeObjectURL(u),1000)}};
+ try{const p=basePhoto();if(p){const im=await loadImg(p);const k=Math.max(W/im.width,H/im.height);x.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k)}else{x.drawImage(await svgImg(MANNEQUIN),0,0,W,H)}
+  for(const l of cur){const im=l.g.img&&safeImg(l.g.img)?await loadImg(safeImg(l.g.img)):await svgImg(garSVG(l.g));x.save();x.translate((l.x+l.w/2)*2,(l.y+l.h/2)*2);x.rotate(l.r*Math.PI/180);x.scale(l.s,l.s);
+   if(l.g.img){const k=Math.min(l.w*2/im.width,l.h*2/im.height);x.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k)}else x.drawImage(im,-l.w,-l.h,l.w*2,l.h*2);x.restore()}}catch(e){}
+ x.filter='none';const tint={gun:'rgba(255,220,160,.12)',beyaz:'rgba(215,232,255,.14)',aksam:'rgba(255,140,60,.18)',magaza:'rgba(0,0,0,0)',gece:'rgba(90,60,220,.22)'}[light];x.fillStyle=tint;x.fillRect(0,0,W,H);return toBlob(c,'image/jpeg',.85)}
+
+/* ---------- 3D ---------- */
+let T=null,show3dClothes=true,BODY=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function b64buf(s){const bin=atob(s.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+async function loadBody(){if(BODY)return BODY;const r=await fetch('body.txt');if(!r.ok)throw new Error('body');const ab=b64buf(await r.text());const hl=new DataView(ab).getUint32(0,true);const H=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,hl)));const b=4+hl;
+ const f32=(o,n)=>new Float32Array(ab,b+o,n),u16=(o,n)=>new Uint16Array(ab,b+o,n),i16=(o,n)=>new Int16Array(ab,b+o,n),u8=(o,n)=>new Uint8Array(ab,b+o,n),u32=(o,n)=>new Uint32Array(ab,b+o,n);const np=H.np;
+ const sten=a=>{const offs=u32(a[0],a[3]+1),n=offs[a[3]];return{offs,idx:u16(a[1],n),w:f32(a[2],n),count:a[3]}};
+ const B={np,pos:f32(H.pos,np*3),reg:u8(H.reg,np),t:u8(H.t,np),bodyT:u16(H.bodyT[0],H.bodyT[1]),T:{},hair:{s:sten(H.hair),tri:u16(H.hair[4],H.hair[5])},skirt:{s:sten(H.skirt),tri:u16(H.skirt[4],H.skirt[5])},js:sten(H.jst),jn:H.joints};
+ for(const[k,a]of Object.entries(H.targets))B.T[k]={idx:u16(a[0],a[2]),d:i16(a[1],a[2]*3),n:a[2],sc:a[3]};
+ // body adjacency (for cloth smoothing)
+ const nb=Array.from({length:np},()=>new Set()),tr=B.bodyT;for(let i=0;i<tr.length;i+=3){const a=tr[i],c=tr[i+1],d=tr[i+2];nb[a].add(c).add(d);nb[c].add(a).add(d);nb[d].add(a).add(c)}B.nb=nb.map(s=>Int32Array.from(s));
+ BODY=B;return B}
+const applySten=(S,p)=>{const o=new Float32Array(S.count*3);for(let k=0;k<S.count;k++){let x=0,y=0,z=0;for(let j=S.offs[k];j<S.offs[k+1];j++){const i=S.idx[j]*3,w=S.w[j];x+=p[i]*w;y+=p[i+1]*w;z+=p[i+2]*w}o[k*3]=x;o[k*3+1]=y;o[k*3+2]=z}return o};
+function shapeBody(W){const B=BODY,p=new Float32Array(B.pos);for(const[k,w]of Object.entries(W)){if(!w)continue;const t=B.T[k];if(!t)continue;const f=t.sc*w;for(let j=0;j<t.n;j++){const i=t.idx[j]*3,o=j*3;p[i]+=t.d[o]*f;p[i+1]+=t.d[o+1]*f;p[i+2]+=t.d[o+2]*f}}return p}
+function joints(p){const a=applySten(BODY.js,p),J={};BODY.jn.forEach((n,i)=>J[n]=[a[i*3],a[i*3+1],a[i*3+2]]);return J}
+function hullPerim(pts){if(pts.length<3)return 0;pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const q of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(let i=pts.length-1;i>=0;i--){const q=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}const h=lo.slice(0,-1).concat(up.slice(0,-1));let s=0;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length];s+=Math.hypot(a[0]-b[0],a[1]-b[1])}return s}
+function slice(p,y,regs,band=.1){const B=BODY,pts=[];for(let i=0;i<B.np;i++){if(!regs.includes(B.reg[i]))continue;if(Math.abs(p[i*3+1]-y)<band)pts.push([p[i*3],p[i*3+2]])}return hullPerim(pts)}
+function bodyH(p){const B=BODY;let mn=1e9,mx=-1e9;for(let i=0;i<B.np;i++){if(B.reg[i]>5)continue;const y=p[i*3+1];if(y<mn)mn=y;if(y>mx)mx=y}return[mn,mx]}
+function measure(p){const J=joints(p),pe=J.pelvis[1],ne=J.neck[1],sp=ne-pe;const[mn,mx]=bodyH(p);const cm=10;
+ // bust: level of most forward torso point in upper torso
+ let by=pe+.7*sp,bz=-1e9;for(let i=0;i<BODY.np;i++){if(BODY.reg[i]!==0)continue;const y=p[i*3+1];if(y>pe+.55*sp&&y<pe+.85*sp&&p[i*3+2]>bz){bz=p[i*3+2];by=y}}
+ let wa=1e9;for(let k=0;k<=8;k++)wa=Math.min(wa,slice(p,pe+(.25+.3*k/8)*sp,[0]));let hi=0;for(let k=0;k<=8;k++)hi=Math.max(hi,slice(p,pe-.9+1.1*k/8,[0,4,5]));
+ const sh=Math.hypot(J['l-shoulder'][0]-J['r-shoulder'][0],J['l-shoulder'][1]-J['r-shoulder'][1]);return{h:mx-mn,bust:slice(p,by,[0])*cm,waist:wa*cm,hips:hi*cm,sh:sh*cm}}
+function solveShape(m){const boy=+m.boy||165,kg=+m.kilo||60,bmi=kg/((boy/100)**2);const W={};const w=bmi>21.5?clamp((bmi-21.5)/11,0,1):-clamp((21.5-bmi)/4.5,0,1);if(w>0)W.wmax=w;else W.wmin=-w;const h=clamp((boy-165)/20,-1,1);if(h>0)W.hmax=h;else W.hmin=-h;
+ const cup=clamp(((+m.gogus||88)-(+m.bel||70)-18)/14,-1,1)*.6;if(cup>0)W['cup+']=cup;else W['cup-']=-cup;
+ const set=(k,v)=>{delete W[k+'+'];delete W[k+'-'];if(v>0)W[k+'+']=v;else if(v<0)W[k+'-']=-v};const get=k=>(W[k+'+']||0)-(W[k+'-']||0);
+ const m0=measure(shapeBody(W)),scale=boy/(m0.h*10);const want={bust:+m.gogus||88,waist:+m.bel||70,hips:+m.basen||96};
+ for(let pass=0;pass<2;pass++)for(const k of['bust','waist','hips']){const cur=get(k),f=v=>{set(k,v);return measure(shapeBody(W))[k]*scale};const a=f(-1),c=f(0),b=f(1);const tw=want[k];let v=tw>=c?(b>c?(tw-c)/(b-c):0):(c>a?-(c-tw)/(c-a):0);set(k,clamp(v,-1.8,1.8));void cur}
+ {const f=v=>{set('sh',v);return measure(shapeBody(W)).sh};const c=f(0),b=f(1),a=f(-1);const tw=c*((+m.omuz||40)/40);set('sh',clamp(tw>=c?(tw-c)/Math.max(.01,b-c):-(c-tw)/Math.max(.01,c-a),-1.5,1.5))}
+ return W}
+function poseArms(p,J){const B=BODY,th=.32;for(const[r,j,s]of[[2,'l-shoulder',-1],[3,'r-shoulder',1]]){const c=J[j];for(let i=0;i<B.np;i++){if(B.reg[i]!==r)continue;const t=B.t[i]/60,w=t<0?0:t>.45?1:(t/.45)**2*(3-2*t/.45);const a=s*th*w,co=Math.cos(a),si=Math.sin(a),x=p[i*3]-c[0],y=p[i*3+1]-c[1];p[i*3]=c[0]+x*co-y*si;p[i*3+1]=c[1]+x*si+y*co}}}
+function smoothNip(p,J){const B=BODY,pe=J.pelvis[1],sp=J.neck[1]-pe;for(const s of[1,-1]){let bi=-1,bz=-1e9;for(let i=0;i<B.np;i++){if(B.reg[i]!==0||p[i*3]*s<.2)continue;const y=p[i*3+1];if(y>pe+.55*sp&&y<pe+.85*sp&&p[i*3+2]>bz){bz=p[i*3+2];bi=i}}if(bi<0)continue;const c=[p[bi*3],p[bi*3+1],p[bi*3+2]],R=.85,set=[];for(let i=0;i<B.np;i++){const d=Math.hypot(p[i*3]-c[0],p[i*3+1]-c[1],p[i*3+2]-c[2]);if(d<R)set.push([i,1-d/R])}
+ for(let it=0;it<14;it++){const q=new Float32Array(set.length*3);set.forEach(([i],k)=>{const nb=B.nb[i];let x=0,y=0,z=0;for(const j of nb){x+=p[j*3];y+=p[j*3+1];z+=p[j*3+2]}const n=nb.length||1;q[k*3]=x/n;q[k*3+1]=y/n;q[k*3+2]=z/n});set.forEach(([i,w],k)=>{const a=.6*Math.min(1,w*2);p[i*3]+=(q[k*3]-p[i*3])*a;p[i*3+1]+=(q[k*3+1]-p[i*3+1])*a;p[i*3+2]+=(q[k*3+2]-p[i*3+2])*a})}}}
+let shapeKey='',shapeCache=null;
+function bodyState(){const m=ST.profile.m,k=JSON.stringify(m);if(k!==shapeKey||!shapeCache){const W=solveShape(m);const p=shapeBody(W);let J=joints(p);poseArms(p,J);J=joints(p);smoothNip(p,J);const[mn,mx]=bodyH(p);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setIndex(new THREE.BufferAttribute(BODY.bodyT,1));geo.computeVertexNormals();shapeCache={p,J,mn,mx,geo,n:geo.attributes.normal.array,sc:(+m.boy||165)/((mx-mn)*10)};shapeKey=k}return shapeCache}
+function init3Dlights(){}
+async function init3D(){$('#sizeTag').textContent='Önerilen beden: '+sizeFor(ST.profile.m);if(T){size3D();build3D();if(!T.run)loop();return}const box=$('#three');box.innerHTML='<p class="load3d">3D halin hazırlanıyor…</p>';
+ try{if(!window.THREE)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');await loadBody()}catch(e){box.innerHTML='<p class="load3d">3D yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>';return}
+ let R;try{R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true})}catch(e){box.innerHTML='<p class="load3d">Bu cihaz 3D görüntülemeyi desteklemiyor.</p>';return}
+ R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;box.innerHTML='';box.appendChild(R.domElement);
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,.5,.1,50);const hemi=new THREE.HemisphereLight(0xffffff,0x777777,.8),dir=new THREE.DirectionalLight(0xffffff,1),fill=new THREE.DirectionalLight(0xffffff,.35),rim=new THREE.DirectionalLight(0xffffff,.5);dir.position.set(1.2,3,2.6);fill.position.set(-2,1.2,1.4);rim.position.set(0,2,-3);scene.add(hemi,dir,fill,rim);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(.55,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.2}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+ const group=new THREE.Group();scene.add(group);T={R,scene,cam,hemi,dir,fill,rim,group,zoom:1,run:false,ty:0};
+ let px=null,py=null;const cv=R.domElement;cv.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(px!=null){T.group.rotation.y+=(e.clientX-px)*.012;T.ty=clamp(T.ty+(e.clientY-py)*.003,-.5,.5);px=e.clientX;py=e.clientY}});cv.addEventListener('pointerup',()=>{px=null});cv.addEventListener('pointercancel',()=>{px=null});
+ cv.addEventListener('wheel',e=>{e.preventDefault();T.zoom=clamp(T.zoom*(e.deltaY>0?1.08:.92),.3,1.5)},{passive:false});cv.addEventListener('dblclick',()=>{T.zoom=T.zoom>.6?.32:1;T.ty=T.zoom<.6?.38:0});
+ const ro3=new ResizeObserver(size3D);ro3.observe(box);size3D();light3D();build3D();loop()}
+function size3D(){if(!T)return;const b=$('#three'),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;T.R.setSize(w,h,false);T.cam.aspect=w/h;T.cam.updateProjectionMatrix()}
+function loop(){if(mode!=='3d'||view!=='kabin'){T.run=false;return}T.run=true;const H=(+ST.profile.m.boy||165)/100,ty=H*(.52+T.ty*(1-T.zoom)*1.6),d=H*3.1*T.zoom;T.cam.position.set(0,ty+.05,d);T.cam.lookAt(0,ty,0);T.R.render(T.scene,T.cam);requestAnimationFrame(loop)}
+function light3D(){if(!T)return;const L={gun:[0xfff3dc,0xa89a86,.75,0xfff0d0,1.2,'#f4e6d2','#b9a58c'],beyaz:[0xf2f7ff,0x9aa4b2,.85,0xffffff,1.25,'#eef3fa','#aab4c2'],aksam:[0xffb27a,0x5a2a3a,.65,0xff9450,1.15,'#e58a5e','#4a1c2c'],magaza:[0xfff8ee,0x3a3030,.5,0xfff2dc,1.6,'#3d2f33','#120c0e'],gece:[0x7a60ff,0x1a1030,.55,0xff5fd0,.9,'#3a2470','#0c0818']}[light];
+ T.hemi.color.setHex(L[0]);T.hemi.groundColor.setHex(L[1]);T.hemi.intensity=L[2];T.dir.color.setHex(L[3]);T.dir.intensity=L[4];T.rim.color.setHex(L[3]);$('#three').style.background=`radial-gradient(90% 60% at 50% 35%,${L[5]},${L[6]})`}
+const texCache={};
+function garTex(g){const k=g.id;if(texCache[k])return Promise.resolve(texCache[k]);return new Promise(async res=>{const c=document.createElement('canvas');const x=c.getContext('2d');
+ if(g.img&&safeImg(g.img)){try{const im=await loadImg(safeImg(g.img));c.width=512;c.height=Math.round(512*im.height/im.width)||512;x.fillStyle=hexOk(g.color);x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height)}catch(e){return res(null)}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.userData={plan:1};texCache[k]=t;return res(t)}
+ if(!g.pattern)return res(null);c.width=c.height=64;const c1=hexOk(g.color),c2=hexOk(g.color2||'#f4f4f4');x.fillStyle=c1;x.fillRect(0,0,64,64);x.fillStyle=c2;
+ if(g.pattern==='stripe'){x.fillRect(0,0,64,26)}else if(g.pattern==='dot'){x.beginPath();x.arc(32,32,9,0,7);x.fill()}else{x.globalAlpha=.45;x.fillRect(0,0,64,24);x.fillRect(0,0,24,64)}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;texCache[k]=t;res(t)})}
+const lin=h=>new THREE.Color(hexOk(h)).convertSRGBToLinear();
+function lenOf(g,def){const n=(g.name||'').toLocaleLowerCase('tr');return /mini|kısa|kisa|şort/.test(n)?'mini':/maxi|uzun|long/.test(n)?'maxi':/midi/.test(n)?'midi':def}
+// cloth from body surface: mask -> offset + relax
+function cloth(S,mask,off,iters,extra){const B=BODY,p=S.p,n=S.n,tri=B.bodyT,np=B.np;const idx=[];for(let i=0;i<tri.length;i+=3){if(mask[tri[i]]&&mask[tri[i+1]]&&mask[tri[i+2]])idx.push(tri[i],tri[i+1],tri[i+2])}
+ const use=new Uint8Array(np);idx.forEach(i=>use[i]=1);
+ let b=new Float32Array(p);for(let it=0;it<10;it++){const r=new Float32Array(b);for(let i=0;i<np;i++){if(!use[i])continue;const nb=B.nb[i];let x=0,y=0,z=0,c=0;for(let k=0;k<nb.length;k++){const j=nb[k];x+=b[j*3];y+=b[j*3+1];z+=b[j*3+2];c++}if(!c)continue;const mv=((x/c-b[i*3])*n[i*3]+(y/c-b[i*3+1])*n[i*3+1]+(z/c-b[i*3+2])*n[i*3+2])*.5;r[i*3]+=n[i*3]*mv;r[i*3+1]+=n[i*3+1]*mv;r[i*3+2]+=n[i*3+2]*mv}b=r}
+ let q=new Float32Array(np*3);for(let i=0;i<np;i++)if(use[i]){const o=off+(extra?extra(i):0);const dd=Math.max(0,((p[i*3]-b[i*3])*n[i*3]+(p[i*3+1]-b[i*3+1])*n[i*3+1]+(p[i*3+2]-b[i*3+2])*n[i*3+2])+o*.5-o);q[i*3]=b[i*3]+n[i*3]*(o+dd);q[i*3+1]=b[i*3+1]+n[i*3+1]*(o+dd);q[i*3+2]=b[i*3+2]+n[i*3+2]*(o+dd)}
+ for(let it=0;it<iters;it++){const r=new Float32Array(q);for(let i=0;i<np;i++){if(!use[i])continue;const nb=B.nb[i];let x=0,y=0,z=0,c=0;for(let k=0;k<nb.length;k++){const j=nb[k];if(!use[j])continue;x+=q[j*3];y+=q[j*3+1];z+=q[j*3+2];c++}if(!c)continue;const a=.6,mv=((x/c-q[i*3])*n[i*3]+(y/c-q[i*3+1])*n[i*3+1]+(z/c-q[i*3+2])*n[i*3+2])*a;let nx=q[i*3]+n[i*3]*mv,ny=q[i*3+1]+n[i*3+1]*mv,nz=q[i*3+2]+n[i*3+2]*mv;const d=(nx-b[i*3])*n[i*3]+(ny-b[i*3+1])*n[i*3+1]+(nz-b[i*3+2])*n[i*3+2],mn=off*.85;if(d<mn){nx+=n[i*3]*(mn-d);ny+=n[i*3+1]*(mn-d);nz+=n[i*3+2]*(mn-d)}const dp=(nx-p[i*3])*n[i*3]+(ny-p[i*3+1])*n[i*3+1]+(nz-p[i*3+2])*n[i*3+2],mp=off*.5;if(dp<mp){nx+=n[i*3]*(mp-dp);ny+=n[i*3+1]*(mp-dp);nz+=n[i*3+2]*(mp-dp)}r[i*3]=nx;r[i*3+1]=ny;r[i*3+2]=nz}q=r}
+ return{q,idx}}
+function uvFor(pos,count,plan){const uv=new Float32Array(count*2);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;if(plan)for(let i=0;i<count;i++){const x=pos[i*3],y=pos[i*3+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ for(let i=0;i<count;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];if(plan){uv[i*2]=(x-x0)/(x1-x0||1);uv[i*2+1]=(y-y0)/(y1-y0||1)}else{uv[i*2]=(Math.atan2(x,z)/(2*Math.PI)+.5)*16;uv[i*2+1]=y*1.6}}return uv}
+function meshFrom(pos,idx,mat,plan){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('uv',new THREE.BufferAttribute(uvFor(pos,pos.length/3,plan),2));g.computeVertexNormals();return new THREE.Mesh(g,mat)}
+function skirtMesh(S,cutY,mat,flare,plan){const sk=applySten(BODY.skirt.s,S.p);const J=S.J,cx=0,cz=J.pelvis[2];const top=Math.max(...Array.from({length:sk.length/3},(_,i)=>sk[i*3+1]));for(let i=0;i<sk.length/3;i++){const y=sk[i*3+1],f=1+flare*clamp((top-y)/6,0,1);sk[i*3]=cx+(sk[i*3]-cx)*f;sk[i*3+2]=cz+(sk[i*3+2]-cz)*f}
+ const tri=BODY.skirt.tri,idx=[];for(let i=0;i<tri.length;i+=3){if(sk[tri[i]*3+1]>cutY&&sk[tri[i+1]*3+1]>cutY&&sk[tri[i+2]*3+1]>cutY)idx.push(tri[i],tri[i+1],tri[i+2])}return{m:meshFrom(sk,idx,mat,plan),top}}
+let buildN=0;
+async function build3D(){if(!T||!BODY)return;const my=++buildN;const G=T.group;while(G.children.length){const o=G.children.pop();o.traverse(n=>{if(n.geometry&&n.geometry!==(shapeCache&&shapeCache.geo)&&n.geometry!==(faceCache.v&&faceCache.v.geo))n.geometry.dispose()})}
+ const S=bodyState(),B=BODY,p=S.p,J=S.J,np=B.np,reg=B.reg,tt=B.t;const k=.1*S.sc;G.scale.setScalar(k);G.position.y=-S.mn*k;
+ // skin with painted lips/brows
+ const eL=J.eyeL,eR=J.eyeR,ed=Math.hypot(eL[0]-eR[0],eL[1]-eR[1]),em=[(eL[0]+eR[0])/2,(eL[1]+eR[1])/2,(eL[2]+eR[2])/2],mo=J.lips;const face=await faceTexture(S);if(my!==buildN)return;
+ const sk=lin(ST.profile.skin),lip=lin(shade(ST.profile.skin,-.28)).lerp(lin('#b0585a'),.5),brow=lin(ST.profile.hair);const col=new Float32Array(np*3);
+ for(let i=0;i<np;i++){let c=sk;if(reg[i]===1&&!face){const x=p[i*3],y=p[i*3+1],z=p[i*3+2];if(z>mo[2]+.05&&((x/(ed*.4))**2+((y-mo[1])/(ed*.16))**2)<1)c=lip;for(const e of[eL,eR])if(z>e[2]-.05&&(((x-e[0])/(ed*.36))**2+((y-e[1]-ed*.42)/(ed*.07))**2)<1)c=brow}col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+ S.geo.setAttribute('color',new THREE.BufferAttribute(col,3));const skinM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0});G.add(new THREE.Mesh(S.geo,skinM));
+ // eyes
+ const eyeTex=eyeTexture();for(const e of[eL,eR]){const m=new THREE.Mesh(new THREE.SphereGeometry(ed*.19,24,18),new THREE.MeshStandardMaterial({map:face?face.tex:eyeTex,roughness:.25}));m.position.set(e[0],e[1],e[2]);if(face){const uv=m.geometry.attributes.uv,ps=m.geometry.attributes.position;for(let i=0;i<ps.count;i++){const q=face.map(ps.getX(i)+e[0],ps.getY(i)+e[1]);uv.setXY(i,q[0],q[1])}}G.add(m)}
+ if(face){const fm=new THREE.Mesh(face.geo,new THREE.MeshStandardMaterial({map:face.tex,transparent:true,roughness:.62,polygonOffset:true,polygonOffsetFactor:-2,emissive:0xffffff,emissiveMap:face.tex,emissiveIntensity:.18}));G.add(fm)}
+ // hair
+ const hs=ST.profile.hairStyle||'orta';{const hp=applySten(B.hair.s,p);{const hc=J.head,top=mo[1];for(let i=0;i<hp.length/3;i++){const y=hp[i*3+1];const f=y>top?.9:y>top-1.2?.9+.1*(top-y)/1.2:1;hp[i*3]=hc[0]+(hp[i*3]-hc[0])*f;hp[i*3+2]=hc[2]+(hp[i*3+2]-hc[2])*f}}const cut=hs==='kisa'?mo[1]-ed*1.4:hs==='orta'?J['l-shoulder'][1]-ed*2.2:hs==='topuz'?mo[1]-ed*.6:-1e9;const tri=B.hair.tri,idx=[];const hz=J.head[2]+.25;for(let i=0;i<tri.length;i+=3){const a=tri[i]*3,b=tri[i+1]*3,c=tri[i+2]*3;if(!(hp[a+1]>cut&&hp[b+1]>cut&&hp[c+1]>cut))continue;const zc=(hp[a+2]+hp[b+2]+hp[c+2])/3,yc=(hp[a+1]+hp[b+1]+hp[c+1])/3;if(yc>mo[1]-.2*ed||zc>hz)continue;idx.push(tri[i],tri[i+1],tri[i+2])}
+  const hm=new THREE.MeshStandardMaterial({color:lin(ST.profile.hair),map:hairTex(),roughness:.5,side:THREE.DoubleSide});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(hp,3));g.setIndex(idx);const uv=new Float32Array(hp.length/3*2);for(let i=0;i<hp.length/3;i++){uv[i*2]=(Math.atan2(hp[i*3],hp[i*3+2]-em[2])/(2*Math.PI)+.5)*6;uv[i*2+1]=hp[i*3+1]*.4}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.computeVertexNormals();G.add(new THREE.Mesh(g,hm));
+  {const M=new Uint8Array(np),hl=eL[1]+.95*ed,hzz=J.head[2]+.3;for(let i=0;i<np;i++){if(reg[i]!==1)continue;const y=p[i*3+1],z=p[i*3+2],x=Math.abs(p[i*3]);if(z>hzz?y>hl-(x>ed*.9?(x-ed*.9)*1.2:0):y>mo[1]-(hs==='topuz'?.1:.3)*ed)M[i]=1}const c=cloth(S,M,.11,10);const cg=meshFrom(c.q,c.idx,hm,false);const uv=cg.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.38,uv.getY(i)*.25);G.add(cg)}
+  if(hs==='topuz'){const b=new THREE.Mesh(new THREE.SphereGeometry(ed*.75,24,18),hm);b.position.set(0,J.head[1]+ed*1.3,J.head[2]-ed*1.5);b.scale.set(1,.85,.9);G.add(b)}}
+ {const pe=J.pelvis[1],ne=J.neck[1],spn=ne-pe,sl=new Set(show3dClothes?cur.map(l=>l.slot):[]);const um=new THREE.MeshStandardMaterial({color:lin('#ece6e1'),roughness:.8});const M=new Uint8Array(np);
+  let by=pe+.7*spn,bz=-1e9;for(let i=0;i<np;i++){if(reg[i]!==0)continue;const y=p[i*3+1];if(y>pe+.55*spn&&y<pe+.85*spn&&p[i*3+2]>bz){bz=p[i*3+2];by=y}}
+  if(!sl.has('top')&&!sl.has('dress')&&!sl.has('outer')){for(let i=0;i<np;i++)M[i]=reg[i]===0&&p[i*3+1]>by-.62&&p[i*3+1]<by+.42?1:0;const c=cloth(S,M,.03,4);G.add(meshFrom(c.q,c.idx,um,false))}
+  if(!sl.has('bottom')&&!sl.has('dress')){for(let i=0;i<np;i++)M[i]=(reg[i]===0&&p[i*3+1]<pe+.3)||((reg[i]===4||reg[i]===5)&&tt[i]/60<.07)?1:0;const c=cloth(S,M,.03,4);G.add(meshFrom(c.q,c.idx,um,false))}}
+ if(!show3dClothes)return;
+ const pe=J.pelvis[1],ne=J.neck[1],spn=ne-pe,yW=pe+.37*spn,L=J['l-upper-leg'][1],K=J['l-knee'][1],A=J['l-ankle'][1];
+ const len={mini:K+.45*(L-K),midi:K-.35*(K-A),maxi:A+.35*(K-A)};
+ for(const l of cur){const g=l.g,tex=await garTex(g);if(my!==buildN)return;const nm=(g.name||'').toLocaleLowerCase('tr');const satin=/saten|ipek|satin/.test(nm),leather=/deri|leather/.test(nm);
+  const mat=new THREE.MeshStandardMaterial({color:tex?0xffffff:lin(g.color),map:tex,roughness:satin?.32:leather?.42:.88,metalness:leather?.05:0,side:THREE.DoubleSide});const plan=!!(tex&&tex.userData&&tex.userData.plan);
+  const s=l.slot,t=g.type,M=new Uint8Array(np);const sel=f=>{for(let i=0;i<np;i++)M[i]=f(reg[i],tt[i]/60,p[i*3+1])?1:0};const add=(off,it,ex)=>{const c=cloth(S,M,off,it,ex);G.add(meshFrom(c.q,c.idx,mat,plan))};
+  const arm=(r,tv,max)=>(r===2||r===3)&&tv<=max;
+  if(s==='top'){const sl=t==='tee'?.42:1.97,neck=t==='shirt'?ne-.12:ne-.32;sel((r,tv,y)=>(r===0&&y<neck&&y>pe+.1*spn)||arm(r,tv,sl));add(t==='sweater'?.13:t==='shirt'?.09:.06,t==='sweater'?7:5)}
+  else if(s==='outer'){const long=/kaban|palto|trenç|trenc|coat|uzun/.test(nm);sel((r,tv,y)=>(r===0&&y<ne-.1&&y>pe-.55)||arm(r,tv,1.97));add(.24,9);if(long){const sm=skirtMesh(S,len.midi,mat,.12,plan);G.add(sm.m)}}
+  else if(s==='dress'){const sleeve=/kollu/.test(nm);sel((r,tv,y)=>(r===0&&y<ne-.4&&y>pe-.9)||((r===4||r===5)&&tv<.35)||(sleeve&&arm(r,tv,/uzun kollu/.test(nm)?1.97:.42)));add(.06,10);G.add(skirtMesh(S,len[lenOf(g,'midi')],mat,satin?.05:.15,plan).m)}
+  else if(s==='bottom'){if(t==='skirt'){sel((r,tv,y)=>r===0&&y<yW&&y>pe-.5);add(.07,4);G.add(skirtMesh(S,len[lenOf(g,'midi')],mat,/pile/.test(nm)?.3:.12,plan).m)}else{const wide=/bol|wide|geniş|palazzo|mom/.test(nm);const sh=/şort|sort|short/.test(nm);sel((r,tv,y)=>(r===0&&y<yW-.15)||((r===4||r===5)&&tv<=(sh?.45:1.96)));add(.08,4,wide?i=>(reg[i]>=4?clamp(tt[i]/60-.2,0,1.6)*.22:0):null)}}
+  else if(s==='shoe'){sel((r,tv)=>(r===4||r===5)&&tv>=1.93);add(.07,3,i=>tt[i]/60>2.2?0:.02)}
+  else if(s==='acc'){const b=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.1,.55),mat);const h=J['r-hand'];b.position.set(h[0]-.2,h[1]-.9,h[2]+.1);G.add(b)}}}
+let eyeT=null;function eyeTexture(){if(eyeT)return eyeT;const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#f4efe9';x.fillRect(0,0,256,128);const cx=64,cy=64;const g=x.createRadialGradient(cx,cy,2,cx,cy,22);g.addColorStop(0,'#2a1a10');g.addColorStop(.35,'#3b2414');g.addColorStop(.36,'#6b4a2e');g.addColorStop(.9,'#4a3020');g.addColorStop(1,'#20140c');x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,14,26,0,0,7);x.fill();x.fillStyle='#0c0806';x.beginPath();x.ellipse(cx,cy,6,11,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(cx+4,cy-6,2.4,0,7);x.fill();eyeT=new THREE.CanvasTexture(c);eyeT.encoding=THREE.sRGBEncoding;return eyeT}
+let hairT=null;function hairTex(){if(hairT)return hairT;const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');x.fillStyle='#d8d8d8';x.fillRect(0,0,128,256);for(let i=0;i<500;i++){const v=150+Math.random()*105|0;x.strokeStyle=`rgb(${v},${v},${v})`;x.lineWidth=.6+Math.random()*1.4;const X=Math.random()*128;x.beginPath();x.moveTo(X,0);x.bezierCurveTo(X+6,80,X-6,170,X+3,256);x.stroke()}hairT=new THREE.CanvasTexture(c);hairT.wrapS=hairT.wrapT=THREE.RepeatWrapping;hairT.encoding=THREE.sRGBEncoding;return hairT}
+// face projection from photo landmarks (eyes + mouth)
+let faceCache={key:'',v:null};
+async function faceTexture(S){const fk=ST.profile.faceKP;const src=safeImg(fk&&fk.src==='face'?ST.profile.face:ST.profile.photo);if(!fk||!fk.pts||!src)return null;const key=src+JSON.stringify(fk)+shapeKey;if(faceCache.key===key)return faceCache.v;
+ let im;try{im=await loadImg(src)}catch(e){return null}const J=S.J,p=S.p,B=BODY;const eL=J.eyeL,eR=J.eyeR,mo=J.lips;const P=fk.pts.map(q=>[q[0]*im.width,q[1]*im.height]);// [imgLeftEye, imgRightEye, mouth]
+ // affine mesh(x,y)->photo(px,py) from 3 points: person's right eye (mesh -x) <-> image-left eye
+ const src3=[[eR[0],eR[1]],[eL[0],eL[1]],[mo[0],mo[1]]],dst=P;const solve=(a,b)=>{const[x1,y1]=a[0],[x2,y2]=a[1],[x3,y3]=a[2];const det=x1*(y2-y3)+x2*(y3-y1)+x3*(y1-y2);const f=v=>[(v[0]*(y2-y3)+v[1]*(y3-y1)+v[2]*(y1-y2))/det,(v[0]*(x3-x2)+v[1]*(x1-x3)+v[2]*(x2-x1))/det,(v[0]*(x2*y3-x3*y2)+v[1]*(x3*y1-x1*y3)+v[2]*(x1*y2-x2*y1))/det];return[f(b.map(q=>q[0])),f(b.map(q=>q[1]))]};
+ const[ax,ay]=solve(src3,dst);const A=(x,y)=>[ax[0]*x+ax[1]*y+ax[2],ay[0]*x+ay[1]*y+ay[2]];
+ const ed=Math.hypot(eL[0]-eR[0],eL[1]-eR[1]),ey=(eL[1]+eR[1])/2,dm=ey-mo[1],cx=(eL[0]+eR[0])/2,cy=ey-dm*.5,rx=ed*1.08,ry=dm*1.42;
+ // crop box in photo
+ const cs=[[cx-rx,cy-ry],[cx+rx,cy-ry],[cx-rx,cy+ry],[cx+rx,cy+ry]].map(q=>A(q[0],q[1]));const bx0=Math.min(...cs.map(q=>q[0])),by0=Math.min(...cs.map(q=>q[1])),bx1=Math.max(...cs.map(q=>q[0])),by1=Math.max(...cs.map(q=>q[1]));
+ const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const sx=N/(bx1-bx0),sy=N/(by1-by0);x.setTransform(sx,0,0,sy,-bx0*sx,-by0*sy);x.drawImage(im,0,0);
+ // skin tone from cheeks
+ try{const t=document.createElement('canvas');t.width=t.height=1;const tx=t.getContext('2d');let r=0,g=0,b=0;for(const e of[eL,eR]){const q=A(e[0]*.8,e[1]-ed*.55);tx.drawImage(im,q[0]-ed*.12*Math.abs(ax[0]),q[1]-ed*.12*Math.abs(ay[1]),ed*.24*Math.abs(ax[0])+1,ed*.24*Math.abs(ay[1])+1,0,0,1,1);const d=tx.getImageData(0,0,1,1).data;r+=d[0];g+=d[1];b+=d[2]}const hx='#'+[r,g,b].map(v=>pad(Math.round(v/2).toString(16))).join('');if(fk.autoSkin!==false&&ST.profile.skin!==hx){ST.profile.skin=hx;saveProfile()}}catch(e){}
+ // mask: ellipse in mesh space -> canvas space (affine), feathered
+ x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';const M=(xx,yy)=>{const q=A(xx,yy);return[(q[0]-bx0)*sx,(q[1]-by0)*sy]};const o=M(cx,cy),ux=M(cx+rx,cy),uy=M(cx,cy+ry);x.setTransform(ux[0]-o[0],ux[1]-o[1],uy[0]-o[0],uy[1]-o[1],o[0],o[1]);const gr=x.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'#000');gr.addColorStop(.72,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(-1.1,-1.1,2.2,2.2);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';
+ const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;const map=(xx,yy)=>{const q=M(xx,yy);return[q[0]/N,1-q[1]/N]};
+ // face geometry: front head verts in ellipse
+ const tri=B.bodyT,np=B.np,inF=new Uint8Array(np);for(let i=0;i<np;i++){if(B.reg[i]!==1)continue;const X=p[i*3],Y=p[i*3+1],Z=p[i*3+2];if(Z<eL[2]-ed*.55)continue;if(((X-cx)/rx)**2+((Y-cy)/ry)**2<1.02)inF[i]=1}
+ const idx=[];for(let i=0;i<tri.length;i+=3)if(inF[tri[i]]&&inF[tri[i+1]]&&inF[tri[i+2]])idx.push(tri[i],tri[i+1],tri[i+2]);
+ const n=S.n,pos=new Float32Array(np*3),uv=new Float32Array(np*2);for(let i=0;i<np;i++){if(!inF[i])continue;pos[i*3]=p[i*3]+n[i*3]*.004;pos[i*3+1]=p[i*3+1]+n[i*3+1]*.004;pos[i*3+2]=p[i*3+2]+n[i*3+2]*.004;const q=map(p[i*3],p[i*3+1]);uv[i*2]=q[0];uv[i*2+1]=q[1]}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+ const v={tex,geo,map};faceCache={key,v};return v}
+$('#t3dBefore').onclick=()=>{show3dClothes=!show3dClothes;$('#t3dBefore').textContent=show3dClothes?'Önceki halim':'Kıyafetli halim';build3D()};
+
+/* ---------- face finder ---------- */
+let FD=null;
+async function faceDetector(){if(FD)return FD;const mp=await import(new URL('mp/vision_bundle.js',location.href).href);FD=await mp.FaceDetector.createFromOptions({wasmLoaderPath:new URL('mp/vision_wasm_internal.js',location.href).href,wasmBinaryPath:new URL('mp/vision_wasm_internal.wasm',location.href).href},{baseOptions:{modelAssetBuffer:new Uint8Array(b64buf(await (await fetch('mp/face.txt')).text()))},runningMode:'IMAGE',minDetectionConfidence:.4});return FD}
+async function detectFace(im){const fd=await faceDetector();const tryOn=(c,ox,oy,s)=>{const r=fd.detect(c);const d=r&&r.detections&&r.detections[0];if(!d||!d.keypoints||d.keypoints.length<4)return null;const k=d.keypoints;const W=c.width,H=c.height;const pt=q=>[(q.x*W*s+ox)/im.width,(q.y*H*s+oy)/im.height];const e=[pt(k[0]),pt(k[1])].sort((a,b)=>a[0]-b[0]);return[e[0],e[1],pt(k[3])]};
+ const c=document.createElement('canvas');const k=Math.min(1,1024/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);let r=tryOn(c,0,0,1/k);if(r)return r;
+ // full-body photo: scan the upper part in overlapping crops
+ for(const[fx,fy,fw]of[[0,0,1],[.15,0,.7],[.25,0,.5],[0,0,.5],[.5,0,.5],[.25,.1,.5]]){const sw=im.width*fw,sh=Math.min(im.height,sw*1.2),cc=document.createElement('canvas');cc.width=cc.height=640;cc.height=Math.round(640*sh/sw);cc.getContext('2d').drawImage(im,im.width*fx,im.height*fy,sw,sh,0,0,cc.width,cc.height);r=tryOn(cc,im.width*fx,im.height*fy,sw/cc.width);if(r)return r}return null}
+async function openFaceSetup(){const p=ST.profile,useFace=!!safeImg(p.face),src=safeImg(useFace?p.face:p.photo);if(!src){toast('Önce Hesabım panelinden yüz ya da boy fotoğrafı ekle');openDrawer();return}
+ showModal(`<div class="sheet" role="dialog" aria-label="Yüzümü yerleştir"><header><div><h3>Yüzümü 3D'ye yerleştir</h3><div class="note" id="fsNote">Fotoğrafında yüzünü arıyorum…</div></div>${X}</header><div class="body"><div id="fsBox" style="position:relative;touch-action:none;user-select:none;overflow:hidden;border-radius:16px;background:#000"><img id="fsImg" src="${esc(src)}" alt="Fotoğrafın" style="width:100%;display:block"></div><p class="note" style="margin:0">Mavi noktalar gözlerinde, pembe nokta ağzının ortasında olmalı. Yanlışsa sürükleyip düzelt.</p></div><footer><button class="btn pri" id="fsOk">Yüzümü yerleştir</button></footer></div>`);
+ const im=$('#fsImg');await new Promise(r=>im.complete?r():im.onload=r);let pts=(p.faceKP&&p.faceKP.src===(useFace?'face':'photo')&&p.faceKP.pts)||null;
+ if(!pts){try{pts=await detectFace(im);$('#fsNote').textContent=pts?'Yüzünü buldum. Noktaları kontrol et.':'Yüzünü otomatik bulamadım. Noktaları kendin yerleştir.'}catch(e){$('#fsNote').textContent='Otomatik bulma bu cihazda çalışmadı. Noktaları kendin yerleştir.'}}else $('#fsNote').textContent='Kayıtlı noktalar. Gerekirse düzelt.';
+ if(!pts)pts=useFace?[[.38,.42],[.62,.42],[.5,.7]]:[[.46,.1],[.54,.1],[.5,.14]];
+ // zoom view around face for full-body photos
+ const fb=$('#fsBox');const ed=Math.hypot((pts[1][0]-pts[0][0])*im.naturalWidth,(pts[1][1]-pts[0][1])*im.naturalHeight)/im.naturalWidth;const z=clamp(.33/Math.max(ed,.01),1,8);const cxn=(pts[0][0]+pts[1][0])/2,cyn=(pts[0][1]+pts[1][1]+pts[2][1])/3;im.style.transformOrigin='0 0';
+ const place=()=>{const W=fb.clientWidth,Hh=im.naturalHeight/im.naturalWidth*W;fb.style.height=Math.min(Hh,W*1.25)+'px';const tx=clamp(W/2-cxn*W*z,W-W*z,0),ty=clamp(fb.clientHeight/2-cyn*Hh*z,fb.clientHeight-Hh*z,0);im.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;fb.dataset.tx=tx;fb.dataset.ty=ty;fb.dataset.h=Hh;
+  [...fb.querySelectorAll('.kp')].forEach((d,i)=>{d.style.left=(tx+pts[i][0]*W*z)+'px';d.style.top=(ty+pts[i][1]*Hh*z)+'px'})};
+ fb.insertAdjacentHTML('beforeend',pts.map((q,i)=>`<div class="kp" data-k="${i}" style="position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;background:${i<2?'#2f4bff':'#ee7fac'}99;box-shadow:0 0 0 1px #0006;cursor:grab;touch-action:none"></div>`).join(''));place();
+ let dg=null;fb.addEventListener('pointerdown',e=>{const d=e.target.closest('.kp');if(d){dg=+d.dataset.k;d.setPointerCapture(e.pointerId);e.preventDefault()}});fb.addEventListener('pointermove',e=>{if(dg==null)return;const r=fb.getBoundingClientRect(),W=fb.clientWidth,Hh=+fb.dataset.h;pts[dg]=[clamp((e.clientX-r.left-fb.dataset.tx)/(W*z),0,1),clamp((e.clientY-r.top-fb.dataset.ty)/(Hh*z),0,1)];place()});fb.addEventListener('pointerup',()=>{dg=null});
+ $('#fsOk').onclick=async()=>{const e=[pts[0],pts[1]].sort((a,b)=>a[0]-b[0]);ST.profile.faceKP={src:useFace?'face':'photo',pts:[e[0],e[1],pts[2]]};await put(ST.profile);closeModal();faceCache.key='';if(mode!=='3d'){go('kabin');setMode('3d')}else build3D();toast('Yüzün 3D mankene yerleştirildi')}}
+
+/* ---------- AI chat ---------- */
+let chat=[],chatBusy=false;
+function ctxText(){const p=ST.profile,m=p.m;const sp=monthSpent(ym(today()));return `Kullanıcı: ${p.name||'isim vermedi'}. Ölçüler: boy ${m.boy} cm, kilo ${m.kilo} kg, göğüs ${m.gogus}, bel ${m.bel}, basen ${m.basen}, omuz ${m.omuz} cm. Tahmini beden ${sizeFor(m)}.
+Kabinde şu an üzerinde: ${cur.length?cur.map(l=>`${l.g.name} (${l.g.cat}, renk ${l.g.color||'?'}, ${l.g.store||'mağaza yok'}, ${l.g.price?tl(l.g.price):'fiyat yok'})`).join('; '):'hiçbir şey'}.
+Deneme ışığı: ${LNAME[light]}. Bu ay alışveriş harcaması ${tl(sp)}, aylık bütçe ${tl(p.budget)}.
+Dolabındaki parçalar: ${ST.items.slice(0,40).map(i=>i.g.name+' ('+i.g.cat+')').join(', ')||'henüz yok'}.`}
+function openChat(){showModal(`<div class="sheet" role="dialog" aria-label="Stil arkadaşın"><header><div><h3>Stil arkadaşın</h3><div class="note">Denediğin kıyafetleri birlikte konuşalım</div></div><button class="x" data-act="closeModal" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+ <div class="body" id="chatBody"></div><footer><div class="chips" id="quick">${['Bu bana yakıştı mı?','Düğüne gider mi?','İş görüşmesine uygun mu?','Neyle kombinlerim?','Bu ışıkta nasıl duruyor?','Almalı mıyım, bütçem ne der?'].map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <form class="chatin" id="chatForm"><input id="chatIn" placeholder="Bir şey sor…" aria-label="Mesaj" autocomplete="off"><button class="btn pri" type="submit">Gönder</button></form></footer></div>`);
+ renderChat();$('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value.trim();if(v){$('#chatIn').value='';sendChat(v)}};$('#quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)sendChat(b.dataset.q)}}
+function renderChat(){const b=$('#chatBody');if(!b)return;b.innerHTML=chat.length?'':'<div class="msg ai">Selam! Kabinde ne denediysen görüyorum. Bir soru sor ya da aşağıdan birini seç, dürüstçe söyleyeyim.</div>';for(const m of chat){const d=document.createElement('div');d.className='msg '+(m.role==='user'?'me':'ai');d.textContent=m.content;b.appendChild(d)}b.scrollTop=b.scrollHeight}
+async function sendChat(q){if(!AI||chatBusy)return;chatBusy=true;chat.push({role:'user',content:q});renderChat();const b=$('#chatBody');const d=document.createElement('div');d.className='msg ai';d.textContent='Bakıyorum…';b.appendChild(d);b.scrollTop=b.scrollHeight;
+ const prompt=`Sen "Aynam" adlı sanal kabin uygulamasındaki stil arkadaşısın. Kullanıcıyla en yakın arkadaşı gibi, samimi, sıcak ve dürüst Türkçe konuş. Kısa yaz (en fazla 5 cümle). Gerekirse nazikçe eleştir; renk, kesim, beden, ayakkabı, aksesuar ve ortama uygunluk hakkında somut öneri ver. Para konusunda gerçekçi ol. Emoji kullanma. Görsel ekliyse kabin görüntüsüdür (kıyafet fotoğrafın üzerine yaklaşık yerleştirildi, tam oturmayabilir; buna takılma, renk ve tarz uyumunu yorumla).
+${ctxText()}
+Sohbet:
+${chat.slice(-10).map(m=>(m.role==='user'?'Kullanıcı: ':'Sen: ')+m.content).join('\n')}
+Sadece senin bir sonraki cevabını yaz.`;
+ let imgs;if(AIIMG&&cur.length){try{const s=await makeSnap();if(s)imgs=[s]}catch(e){}}
+ try{const r=await AI(prompt,{cache:false,images:imgs,onText:({text})=>{d.textContent=text}});d.textContent=r.text;chat.push({role:'assistant',content:r.text})}catch(e){d.textContent=e&&e.code==='rate_limited'?'Biraz yoğunum, birkaç dakika sonra tekrar sor.':'Şu an cevap veremedim. Tekrar dener misin?';chat.pop()}
+ chatBusy=false}
+
+/* ---------- realistic try-on ---------- */
+async function toB64(src,max,flat){const im=await loadImg(src);const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');if(flat){x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9).split(',')[1]}
+async function realTry(){const p=ST.profile;if(!basePhoto()){toast('Önce boy fotoğrafını ekle ya da hazır bir model seç');openNewModel();return}
+ const gs=cur.filter(l=>l.g.img&&safeImg(l.g.img)).sort((a,b)=>['bottom','shoe','dress','top','outer','acc'].indexOf(a.slot)-['bottom','shoe','dress','top','outer','acc'].indexOf(b.slot));
+ if(!gs.length){toast('Gerçekçi giydirme için ürünün gerçek fotoğrafı lazım. Linki yapıştırıp ürün fotoğrafını ekle.');return}
+ if(!p.tryonUrl){toast('Hesabım panelinde giydirme sunucusunun adresini gir');openDrawer();setTimeout(()=>$('#pTUrl').focus(),300);return}
+ if(mode==='3d')setMode('photo');const busy=$('#busy');busy.hidden=false;let person;try{person=await toB64(basePhoto(),1024)}catch(e){busy.hidden=true;toast('Fotoğrafın açılamadı');return}
+ let engine='';try{for(let i=0;i<gs.length;i++){busy.textContent=`Giydiriliyor${gs.length>1?` (${i+1}/${gs.length})`:''}… 20-60 saniye sürebilir`;const garment=await toB64(safeImg(gs[i].g.img),1024,true);
+   const r=await fetch(p.tryonUrl+'/tryon',{method:'POST',headers:{'content-type':'application/json','x-app-key':p.tryonKey||''},body:JSON.stringify({person,garment,description:gs[i].g.name})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||'Sunucu cevap vermedi');person=j.image;engine=j.engine}
+  const blob=await (await fetch('data:image/png;base64,'+person)).blob();const url=await storeImg(blob);REAL={url,ids:gs.map(l=>l.g.id)};cmp=50;renderLayers();
+  for(const l of gs){const tr=ST.tries.find(x=>x.g.id===l.g.id);if(tr)await put({...tr,snap:url,real:true})}toast(engine==='google'?'Hazır':'Hazır (ücretsiz model)')}
+ catch(e){toast(/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message))?'Sunucuya ulaşılamadı. Bu özellik Aynam uygulamasında çalışır.':String(e.message||e))}
+ busy.hidden=true}
+
+async function garmentFromUrl(f){const r=await fetch(imgUrl(f.image));if(!r.ok)throw new Error('Ürün fotoğrafı alınamadı');const bl=await r.blob();const c=await blobToCanvas(bl,900);const out=await toBlob(c,'image/jpeg',.9);
+ return{id:'g'+(f.id||nid()),name:f.name,store:f.store,cat:f.cat&&CATS.includes(f.cat)?f.cat:parseLink(f.url||'https://x.com/')?.cat||'Üst',type:DEFTYPE[f.cat]||'tee',price:+f.price||0,link:f.url,color:avgColor(c),ar:+(c.width/c.height).toFixed(3),img:await storeImg(out)}}
+async function linkFlow(v){if(!SRV()){openAdd({target:'try',link:v});return}toast('Ürün bilgisi alınıyor…');try{const r=await fetch(SRV()+'/product?k='+SK()+'&url='+encodeURIComponent(v));const j=await r.json();if(!r.ok)throw new Error(j.error);let blob=null;if(j.image){const ir=await fetch(imgUrl(j.image));if(ir.ok)blob=await ir.blob()}const pl=parseLink(v);openAdd({target:'try',link:v,name:j.name,store:j.store,price:Math.round(j.price)||'',cat:pl&&pl.cat,blob})}catch(e){toast('Linkten otomatik okunamadı, fotoğrafı sen ekleyebilirsin');openAdd({target:'try',link:v})}}
+
+/* ---------- modal ---------- */
+function showModal(html){const m=$('#modal');m.innerHTML=`<div class="scrim" data-act="scrim">${html}</div>`;document.body.style.overflow='hidden'}
+function closeModal(){$('#modal').innerHTML='';document.body.style.overflow=''}
+const X=`<button class="x" data-act="closeModal" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+
+// add garment (link or photo)
+let addImg=null;
+function openAdd(o){addImg=null;const p=o.link?parseLink(o.link):null;const g={...(p||{name:'',store:'',cat:'Üst',type:'tee'})};if(o.name)g.name=o.name;if(o.store)g.store=o.store;if(o.cat)g.cat=o.cat;
+ showModal(`<div class="sheet" role="dialog" aria-label="Ürün ekle"><header><h3>${o.target==='try'?'Kabinde dene':'Dolabıma ekle'}</h3>${X}</header><form class="body" id="addForm">
+ <div class="drop" id="addDrop" tabindex="0">Ürün fotoğrafını seç ya da kopyalayıp buraya yapıştır (Ctrl+V)</div>
+ <label class="row" style="flex-wrap:nowrap;color:var(--ink)"><input type="checkbox" id="aCut" checked style="width:auto"> Arka planı temizle</label>
+ <div class="row ai"><button type="button" class="btn sm" id="aiTag" hidden>Fotoğraftan tanı</button></div>
+ <label>Ürün linki <input id="aLink" type="url" value="${esc(g.link||'')}" placeholder="https://…"></label>
+ <label>Ürün adı <input id="aName" value="${esc(g.name)}" required></label>
+ <div class="grid2"><label>Kategori <select id="aCat">${CATS.map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select></label><label>Fiyat (₺) <input id="aPrice" type="number" min="0" inputmode="decimal" value="${o.price||''}"></label></div>
+ <div class="grid2"><label>Mağaza <input id="aStore" value="${esc(g.store)}"></label><label>Renk <input id="aColor" type="color" value="#5a1a2b" style="height:46px;padding:4px"></label></div>
+ ${o.target==='wardrobe'?`<label class="row" style="flex-wrap:nowrap;color:var(--ink)"><input type="checkbox" id="aSpent" style="width:auto"> Bu ay aldım, harcamalarıma ekle</label>`:''}
+ <p class="note" style="margin:0">Ürün fotoğrafı otomatik gelmediyse görseli kopyalayıp buraya yapıştırabilirsin. Fotoğraf eklemezsen seçtiğin renkte temsili bir çizimle denersin.</p>
+ </form><footer><button class="btn pri" form="addForm" type="submit">${o.target==='try'?'Üzerimde göster':'Dolabıma ekle'}</button></footer></div>`);
+ const drop=$('#addDrop');drop.onclick=async()=>{const f=await pickFile();if(f)setAddImg(f)};drop.onkeydown=e=>{if(e.key==='Enter'){drop.click()}};
+ $('#aiTag').onclick=aiTag;
+ $('#addForm').onsubmit=async e=>{e.preventDefault();const btn=$('footer .btn.pri');btn.disabled=true;btn.textContent='Hazırlanıyor…';const cat=$('#aCat').value;
+  const gg={id:'g'+nid(),name:$('#aName').value.trim()||'Yeni ürün',store:$('#aStore').value.trim(),cat,type:(p&&p.cat===cat)?p.type:DEFTYPE[cat],price:+$('#aPrice').value||0,link:/^https:\/\//.test($('#aLink').value)?$('#aLink').value.trim():'',color:$('#aColor').value};
+  if(addImg){let c=addImg.c;if($('#aCut').checked)c=cutBg(c);gg.color=avgColor(c);gg.ar=+(c.width/c.height).toFixed(3);const bl=await toBlob(c,'image/png');gg.img=await storeImg(bl)}
+  closeModal();if(o.target==='try')tryOn(gg);else{const it={id:'i'+nid(),kind:'item',g:gg,date:today(),wears:0,price:gg.price};await put(it);if(window._aSpent&&gg.price){await put({id:'e'+nid(),kind:'exp',amount:gg.price,cat:gg.cat,date:today(),title:gg.name,store:gg.store})}window._aSpent=false;toast('Dolabına eklendi');renderDolap();renderFin()}};
+ const sp=$('#aSpent');if(sp)sp.onchange=()=>{window._aSpent=sp.checked};window._aSpent=false;
+ if(o.blob){$('#aCut').checked=false;setAddImg(o.blob)}if(o.autoPick)drop.click()}
+async function setAddImg(blob){try{const c=await blobToCanvas(blob,700);addImg={c,blob};const u=c.toDataURL('image/jpeg',.8);$('#addDrop').innerHTML=`<img src="${u}" alt="Ürün fotoğrafı">`;$('#aColor').value=avgColor(c);if(AI&&AIIMG)$('#aiTag').hidden=false}catch(e){toast('Bu görsel açılamadı')}}
+async function aiTag(){if(!addImg||!AI)return;const b=$('#aiTag');b.textContent='Bakıyorum…';b.disabled=true;try{const bl=await toBlob(addImg.c,'image/jpeg',.8);const v=await AI.json(`Bu bir giysi/aksesuar ürün fotoğrafı. Türkçe JSON döndür: {"ad": kısa ürün adı (en fazla 5 kelime), "kategori": şunlardan biri ${JSON.stringify(CATS)}, "renk": baskın rengin hex kodu (#rrggbb)}. Sadece JSON.`,{images:[bl]});
+ if(v&&v.ad)$('#aName').value=String(v.ad).slice(0,60);if(v&&CATS.includes(v.kategori))$('#aCat').value=v.kategori;if(v&&/^#[0-9a-f]{6}$/i.test(v.renk||''))$('#aColor').value=v.renk;b.textContent='Tanındı'}catch(e){b.textContent='Tanıyamadım';b.disabled=false}}
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it&&$('#addDrop')){e.preventDefault();setAddImg(it.getAsFile());return}
+ if(it&&view==='kabin'&&!$('#modal').innerHTML){e.preventDefault();openAdd({target:'try'});setTimeout(()=>setAddImg(it.getAsFile()),50)}});
+
+// bought modal
+function openBuy(g,tryRec){const same=ST.items.filter(i=>i.g.cat===g.cat).length;const sp=monthSpent(ym(today())),bud=+ST.profile.budget||0;
+ showModal(`<div class="sheet" role="dialog" aria-label="Aldım"><header><h3>Aldım: ${esc(g.name)}</h3>${X}</header><form class="body" id="buyForm">
+ <div class="grid2"><label>Ödediğim tutar (₺) <input id="bPrice" type="number" min="0" inputmode="decimal" value="${+g.price||''}" required></label><label>Tarih <input id="bDate" type="date" value="${today()}"></label></div>
+ <label>Kategori <select id="bCat">${CATS.map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select></label>
+ <div class="warnbox" id="bInfo"></div></form><footer><button class="btn pri" form="buyForm" type="submit">Dolabıma ekle ve harcamaya yaz</button></footer></div>`);
+ const info=()=>{const v=+$('#bPrice').value||0;const after=sp+v;let t=bud?`Bu alışverişle bu ay ${tl(after)} harcamış olacaksın, bütçenin %${Math.round(after/bud*100)}'i.`:'Hesabım panelinden aylık bütçeni girersen burada bütçe etkisini gösteririm.';if(same>=2)t+=` Dolabında zaten ${same} parça ${g.cat.toLocaleLowerCase('tr')} var; bunu en az 3 farklı kombinde giyebilecek misin?`;$('#bInfo').textContent=t};info();$('#bPrice').oninput=info;
+ $('#buyForm').onsubmit=async e=>{e.preventDefault();const price=+$('#bPrice').value||0,cat=$('#bCat').value,date=$('#bDate').value||today();const gg={...g,cat,price};
+  await put({id:'i'+nid(),kind:'item',g:gg,date,wears:0,price,fromTry:tryRec?tryRec.id:''});await put({id:'e'+nid(),kind:'exp',amount:price,cat,date,title:g.name,store:g.store||''});
+  const tr=tryRec||ST.tries.find(t=>t.g.id===g.id);if(tr)await put({...tr,bought:true,boughtAt:date});closeModal();toast('Dolabına eklendi, harcamana yazıldı');renderTries();renderDolap();renderFin()}}
+
+/* ---------- DENEDIKLERIM ---------- */
+let triesF='Hepsi';
+function renderTries(){const all=[...ST.tries].sort((a,b)=>String(b.date).localeCompare(String(a.date)));const list=all.filter(t=>triesF==='Hepsi'||(triesF==='Aldıklarım'?t.bought:!t.bought));
+ $('#triesCount').textContent=all.length+' parça';$('#triesF').innerHTML=['Hepsi','Bekleyenler','Aldıklarım'].map(c=>`<button class="chip" data-triesf="${c}" aria-pressed="${c===triesF}">${c}</button>`).join('');
+ const wait=all.filter(t=>!t.bought),val=wait.reduce((s,t)=>s+(+t.g.price||0),0),old=wait.filter(t=>Date.now()-new Date(t.date)>48*3600e3).length;
+ $('#waitTip').innerHTML=wait.length?`<strong>48 saat kuralı.</strong> Bekleyen ${wait.length} parçanın toplamı ${tl(val)}. ${old?`${old} tanesini 2 günden uzun süre önce denedin; hâlâ aklındaysa gerçekten istiyorsun demektir.`:'Bir parçayı 2 gün sonra hâlâ istiyorsan al; anlık heves geçip gidebilir.'}`:'Denediğin her parça burada kalır, sen silene kadar.';
+ $('#tries').innerHTML=list.length?list.map(t=>{const g=t.g,d=new Date(t.date);return`<div class="gcard"><div class="th">${saveBtn('try:'+t.id)}${t.bought?'<span class="badge">Aldım</span>':''}${t.snap&&safeImg(t.snap)?`<img src="${esc(safeImg(t.snap))}" alt="Kabin görüntüsü">`:garHTML(g,1)}</div><div class="bd"><div class="nm">${esc(g.name)}</div><div class="meta"><span>${esc(g.store||g.cat)}</span><b>${g.price?tl(g.price):''}</b></div><div class="note">${isNaN(d)?'':d.getDate()+' '+MONTHS[d.getMonth()]} · ${esc(LNAME[t.light]||'')}</div>
+ <div class="acts"><button class="btn sm pri" data-retry="${t.id}">Dene</button>${t.bought?'':`<button class="btn sm dark" data-buytry="${t.id}">Aldım</button>`}${g.link?`<a class="btn sm" href="${esc(g.link)}" target="_blank" rel="noopener">Ürün</a>`:''}<button class="btn sm danger" data-deltry="${t.id}">Sil</button></div></div></div>`}).join(''):'<div class="empty">Burada henüz bir şey yok. Kabinde bir kıyafet denediğinde otomatik olarak buraya kaydedilir.</div>'}
+
+/* ---------- DOLABIM ---------- */
+let dTab='items',itemsF='Hepsi',pick=null,occSel='Günlük',sugg=[];
+function itemCard(i,ac){const g=i.g,cpw=i.price?i.price/Math.max(1,i.wears||0):0;return`<div class="gcard${pick&&pick.has(i.id)?' selme':''}" ${pick?`data-pick="${i.id}"`:''}><div class="th">${pick?'':saveBtn('item:'+i.id)}${garHTML(g,1)}</div><div class="bd"><div class="nm">${esc(g.name)}</div><div class="meta"><span>${esc(g.cat)}</span><b>${i.price?tl(i.price):''}</b></div><div class="note">${i.wears||0} kez giyildi${i.price?' · giyim başı '+tl(cpw):''}</div>${ac&&!pick?`<div class="acts"><button class="btn sm" data-wear="${i.id}">Giydim</button><button class="btn sm pri" data-tryitem="${i.id}">Dene</button><button class="btn sm danger" data-delitem="${i.id}">Sil</button></div>`:''}</div></div>`}
+function renderDolap(){$('#dColls').setAttribute('aria-pressed',dTab==='colls');$('#collsPane').hidden=dTab!=='colls';if(dTab==='colls')renderColls();$('#dItems').setAttribute('aria-pressed',dTab==='items');$('#dOutfits').setAttribute('aria-pressed',dTab==='outfits');$('#itemsPane').hidden=dTab!=='items';$('#outfitsPane').hidden=dTab!=='outfits';
+ $('#occ').innerHTML=OCC.map(o=>`<button class="chip" data-occ="${esc(o)}" aria-pressed="${o===occSel}">${esc(o)}</button>`).join('');
+ $('#aiNote').textContent=AI?'':'';
+ const cats=['Hepsi',...CATS.filter(c=>ST.items.some(i=>i.g.cat===c))];$('#itemsF').innerHTML=cats.map(c=>`<button class="chip" data-itemsf="${esc(c)}" aria-pressed="${c===itemsF}">${esc(c)}</button>`).join('');
+ const list=ST.items.filter(i=>itemsF==='Hepsi'||i.g.cat===itemsF).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ $('#items').innerHTML=list.length?list.map(i=>itemCard(i,1)).join(''):'<div class="empty">Dolabın boş. Kendi kıyafetlerini fotoğrafla ekle ya da kabinde “Aldım” dediğin parçalar buraya gelsin.</div>';
+ $('#pickBtn').textContent=pick?`Kombini kaydet (${pick.size})`:'Kendim seçeyim';
+ $('#sugg').innerHTML=sugg.map((s,k)=>`<div class="card" style="display:grid;gap:8px"><strong>${esc(s.ad)}</strong><div class="chips">${s.ids.map(id=>{const i=ST.items.find(x=>x.id===id);return i?`<div style="width:70px;height:90px;background:var(--surf2);border-radius:10px;padding:4px">${garHTML(i.g,1)}</div>`:''}).join('')}</div><span class="small">${esc(s.neden)}</span>${s.eksik?`<span class="note">Eksik parça fikri: ${esc(s.eksik)}</span>`:''}<div class="row"><button class="btn sm pri" data-savesugg="${k}">Kombinlerime kaydet</button><button class="btn sm" data-trysugg="${k}">Kabinde dene</button></div></div>`).join('');
+ $('#outfits').innerHTML=ST.outfits.length?[...ST.outfits].reverse().map(o=>{const its=o.ids.map(id=>ST.items.find(x=>x.id===id)).filter(Boolean);return`<div class="gcard outfit"><div class="th">${saveBtn('outfit:'+o.id)}${its.slice(0,4).map(i=>`<div>${garHTML(i.g,1)}</div>`).join('')}</div><div class="bd"><div class="nm">${esc(o.name)}</div><div class="note">${esc(o.occ||'')}${o.note?' · '+esc(o.note):''}</div><div class="acts"><button class="btn sm pri" data-tryoutfit="${o.id}">Dene</button><button class="btn sm danger" data-deloutfit="${o.id}">Sil</button></div></div></div>`}).join(''):'<div class="empty">Henüz kombinin yok. Parçalar sekmesinde “Kombin öner” ya da “Kendim seçeyim” ile oluştur.</div>'}
+async function aiOutfit(){const occ=($('#occIn').value.trim()||occSel);if(ST.items.length<2){toast('Önce dolabına en az 2 parça ekle');return}const b=$('[data-act=aiOutfit]');b.disabled=true;b.textContent='Düşünüyorum…';
+ const inv=ST.items.map(i=>`${i.id}|${i.g.name}|${i.g.cat}|${i.g.color||''}`).join('\n');
+ try{if(!AI)throw 0;const v=await AI.json(`Sen bir stil danışmanısın. Kullanıcının dolabındaki parçalardan "${occ}" için 2 ya da 3 kombin öner. Her kombin yalnızca listedeki id'leri kullansın; elbise varsa üst/alt ekleme. Türkçe JSON: {"kombinler":[{"ad":"kısa isim","parcalar":["id",...],"neden":"1-2 cümle neden uyuyor","eksik":"varsa alınabilecek tek parça önerisi, yoksa boş"}]}.
+Kullanıcı ölçüleri: ${JSON.stringify(ST.profile.m)}.
+Dolap (id|ad|kategori|renk):
+${inv}`);
+  sugg=(v&&v.kombinler||[]).map(k=>({ad:String(k.ad||'Kombin').slice(0,60),ids:(k.parcalar||[]).filter(id=>ST.items.some(i=>i.id===id)),neden:String(k.neden||'').slice(0,300),eksik:String(k.eksik||'').slice(0,120),occ})).filter(k=>k.ids.length)}
+ catch(e){sugg=[ruleOutfit(occ)].filter(Boolean)}
+ if(!sugg.length)toast('Bu dolapla kombin çıkaramadım');b.disabled=false;b.textContent='Kombin öner';renderDolap()}
+function ruleOutfit(occ){const by=c=>ST.items.filter(i=>i.g.cat===c);const r=a=>a[Math.floor(Math.random()*a.length)];const ids=[];const d=by('Elbise');if(d.length&&Math.random()<.5)ids.push(r(d).id);else{if(by('Üst').length)ids.push(r(by('Üst')).id);if(by('Alt').length)ids.push(r(by('Alt')).id)}['Dış giyim','Ayakkabı','Aksesuar'].forEach(c=>{if(by(c).length)ids.push(r(by(c)).id)});return ids.length?{ad:occ+' kombini',ids,neden:'Dolabındaki parçalardan dengeli bir üst-alt eşleşmesi.',eksik:'',occ}:null}
+function tryIds(ids){ids.map(id=>ST.items.find(x=>x.id===id)).filter(Boolean).forEach(i=>tryOn(i.g,1));go('kabin');toast('Kombin kabinde')}
+
+/* ---------- FINANS ---------- */
+function monthSpent(k){return ST.exps.filter(e=>ym(e.date)===k).reduce((s,e)=>s+(+e.amount||0),0)}
+let finHover=null;
+function renderFin(){const now=new Date(),k=ym(today()),bud=+ST.profile.budget||0,sp=monthSpent(k),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),day=now.getDate(),proj=sp/day*dim;
+ const byCat=CATS.map((c,i)=>({c,i,v:ST.exps.filter(e=>ym(e.date)===k&&e.cat===c).reduce((s,e)=>s+(+e.amount||0),0)}));const tot=byCat.reduce((s,x)=>s+x.v,0);
+ const months=[];for(let j=5;j>=0;j--){const d=new Date(now.getFullYear(),now.getMonth()-j,1);const key=d.getFullYear()+'-'+pad(d.getMonth()+1);months.push({key,lab:MONTHS[d.getMonth()],v:monthSpent(key)})}const mx=Math.max(bud,...months.map(m=>m.v),1);
+ const C=2*Math.PI*58;let off=0;const segs=byCat.filter(x=>x.v>0).map(x=>{const len=x.v/tot*C,g=byCat.filter(y=>y.v>0).length>1?2:0;const s=`<circle class="seg" data-cat="${x.i}" r="58" cx="75" cy="75" fill="none" stroke="${CCOL[x.i]}" stroke-width="22" stroke-dasharray="${Math.max(0,len-g)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)"><title>${x.c}: ${tl(x.v)}</title></circle>`;off+=len;return s}).join('');
+ const hv=finHover!=null?byCat[finHover]:null;
+ const wait=ST.tries.filter(t=>!t.bought),wv=wait.reduce((s,t)=>s+(+t.g.price||0),0);const top=[...byCat].sort((a,b)=>b.v-a.v)[0];const worn=ST.items.filter(i=>i.price).map(i=>({i,c:i.price/Math.max(1,i.wears||0)})).sort((a,b)=>b.c-a.c);
+ const ins=[];
+ if(bud){const left=bud-sp;ins.push(left>=0?[`Kalan bütçen ${tl(left)}`,`Ay sonuna ${dim-day+1} gün var; günlük ${tl(left/(dim-day+1))} harcayabilirsin.`]:[`Bütçeyi ${tl(-left)} aştın`,`Ayın geri kalanında yeni alışverişi beklet; denediklerinde kalsın.`])}
+ if(sp&&bud&&proj>bud)ins.push(['Bu hızla ay sonunda bütçeyi geçeceksin',`Bu tempoyla tahminen ${tl(proj)} olur.`]);
+ if(top&&top.v)ins.push([`En çok ${top.c.toLocaleLowerCase('tr')} kategorisine harcadın`,`Bu ayki harcamanın %${Math.round(top.v/tot*100)}'i.`]);
+ if(wait.length)ins.push([`Bekleyen ${wait.length} parça, ${tl(wv)}`,'Hepsini alsaydın bütçene etkisi bu olurdu. 48 saat kuralını uygula.']);
+ if(worn.length)ins.push([`Giyim başı en pahalı parçan: ${worn[0].i.g.name}`,`Şu an giyim başına ${tl(worn[0].c)}. Daha sık giydikçe düşer; dolabında “Giydim” ile işaretle.`]);
+ if(!ins.length)ins.push(['Henüz harcama yok','Kabinde “Aldım” dediğinde ya da aşağıdan eklediğinde burada analiz başlar.']);
+ const recent=[...ST.exps].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8);
+ $('#fin').innerHTML=`<div class="grid2"><label>Aylık alışveriş bütçem (₺) <input id="fBud" type="number" min="0" inputmode="decimal" value="${bud||''}"></label><div></div></div>
+ <div><div class="note">${MONTHS[now.getMonth()]} ${now.getFullYear()} harcaman</div><div class="hero">${tl(sp)}</div><div class="note">${bud?`${tl(bud)} bütçenin %${Math.round(sp/bud*100)}'i`:'Bütçe girilmedi'}</div></div>
+ ${bud?`<div class="meter${sp>bud?' over':''}" role="meter" aria-valuemin="0" aria-valuemax="${bud}" aria-valuenow="${sp}" aria-label="Bütçe kullanımı"><i style="width:${Math.min(100,sp/bud*100)}%"></i></div>`:''}
+ <div><h3 style="font-size:16px;margin-bottom:8px">Bu ay kategoriye göre</h3>${tot?`<div class="donut"><svg viewBox="0 0 150 150" role="img" aria-label="Kategori dağılımı"><circle r="58" cx="75" cy="75" fill="none" stroke="var(--surf2)" stroke-width="22"/>${segs}<text x="75" y="70" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="Manrope">${hv?esc(hv.c):'Toplam'}</text><text x="75" y="88" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)" font-family="Manrope">${tl(hv?hv.v:tot)}</text></svg>
+ <div class="leg">${byCat.filter(x=>x.v).sort((a,b)=>b.v-a.v).map(x=>`<div><i style="background:${CCOL[x.i]}"></i><span>${x.c}</span><b>${tl(x.v)} · %${Math.round(x.v/tot*100)}</b></div>`).join('')}</div></div>`:'<p class="note" style="margin:0">Bu ay henüz harcama yok.</p>'}</div>
+ <div><h3 style="font-size:16px;margin-bottom:8px">Son 6 ay</h3><div class="bars">${months.map((m,j)=>`<div title="${m.lab}: ${tl(m.v)}"><span>${m.lab}</span><span class="tr"><i class="${j===5?'cur':''}" style="width:${m.v/mx*100}%"></i>${bud?`<b style="left:${bud/mx*100}%"></b>`:''}</span><span>${tl(m.v)}</span></div>`).join('')}</div>${bud?'<p class="note" style="margin:6px 0 0">Dikey çizgi aylık bütçen.</p>':''}</div>
+ <div><h3 style="font-size:16px;margin-bottom:8px">Rehberin diyor ki</h3><ul class="ins">${ins.map(x=>`<li><strong>${esc(x[0])}</strong>${esc(x[1])}</li>`).join('')}</ul></div>
+ <div class="ai" style="display:grid;gap:8px"><button class="btn" data-act="aiFin">Harcamalarımı yorumla</button><div id="aiFinOut" class="small" style="white-space:pre-wrap"></div></div>
+ <form id="expForm" style="display:grid;gap:8px"><h3 style="font-size:16px">Harcama ekle</h3><input id="eTitle" placeholder="Ne aldın?" required><div class="grid2"><input id="eAmt" type="number" min="0" inputmode="decimal" placeholder="Tutar ₺" required><select id="eCat" aria-label="Kategori">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="grid2"><input id="eDate" type="date" value="${today()}" aria-label="Tarih"><button class="btn pri" type="submit">Ekle</button></div></form>
+ ${recent.length?`<div><h3 style="font-size:16px;margin-bottom:6px">Son harcamalar</h3><div class="exl">${recent.map(e=>`<div><i style="background:${CCOL[Math.max(0,CATS.indexOf(e.cat))]}"></i><span>${esc(e.title)} <span class="note">· ${esc(e.date)}</span></span><b>${tl(e.amount)}</b><button data-delexp="${e.id}" aria-label="Harcamayı sil">×</button></div>`).join('')}</div></div>`:''}`;
+ $('#fBud').onchange=e=>{ST.profile.budget=+e.target.value||0;saveProfile();renderFin()};
+ $('#expForm').onsubmit=async e=>{e.preventDefault();await put({id:'e'+nid(),kind:'exp',title:$('#eTitle').value.trim(),amount:+$('#eAmt').value||0,cat:$('#eCat').value,date:$('#eDate').value||today(),store:''});renderFin();toast('Harcama eklendi')}}
+$('#fin').addEventListener('pointerover',e=>{const s=e.target.closest('circle.seg');const v=s?+s.dataset.cat:null;if(v!==finHover){finHover=v;const t=$('#fin svg text:last-of-type'),t0=$('#fin svg text');if(!t)return;const k=ym(today());const C=CATS[v];const val=v==null?monthSpent(k):ST.exps.filter(x=>ym(x.date)===k&&x.cat===C).reduce((a,x)=>a+(+x.amount||0),0);t0.textContent=v==null?'Toplam':C;t.textContent=tl(val)}});
+async function aiFin(){const o=$('#aiFinOut');if(!AI||!o)return;o.textContent='Bakıyorum…';const k=ym(today());const p=`Kullanıcının giyim alışverişi finans rehberisin. Türkçe, samimi, en fazla 5 madde, somut ve uygulanabilir öneriler ver; suçlayıcı olma. Emoji kullanma. Markdown kullanma, her maddeyi yeni satırda tire ile yaz.
+Aylık bütçe: ${tl(ST.profile.budget)}. Bu ay (${k}) harcamalar: ${ST.exps.filter(e=>ym(e.date)===k).map(e=>`${e.title} ${e.cat} ${e.amount}₺ ${e.date}`).join('; ')||'yok'}.
+Önceki aylar toplamı: ${[1,2,3].map(j=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-j);const kk=d.getFullYear()+'-'+pad(d.getMonth()+1);return kk+': '+monthSpent(kk)+'₺'}).join(', ')}.
+Denenip alınmayan parçalar: ${ST.tries.filter(t=>!t.bought).map(t=>t.g.name+' '+(t.g.price||0)+'₺').join(', ')||'yok'}.
+Dolaptaki parçaların giyilme sayıları: ${ST.items.map(i=>i.g.name+': '+(i.wears||0)).join(', ')||'yok'}.`;
+ try{const r=await AI(p,{cache:false,onText:({text})=>{o.textContent=text}});o.textContent=r.text}catch(e){o.textContent='Şu an yorumlayamadım, sonra tekrar dene.'}}
+
+/* ---------- drawer / profile ---------- */
+function openDrawer(){renderDrawer();$('#drawer').classList.add('open');$('#drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
+function closeDrawer(){$('#drawer').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true');document.body.style.overflow=''}
+function renderDrawer(){const p=ST.profile;const f=safeImg(p.face)||safeImg(p.photo);$('#dAv').innerHTML=f?`<img src="${esc(f)}" alt="">`:esc((p.name||'A').charAt(0).toLocaleUpperCase('tr'));$('#dName').textContent=p.name||'Hesabım';$('#dSub').textContent=`${ST.items.length} parça dolapta · ${ST.tries.length} deneme`;
+ $('#pName').value=p.name||'';$('#pTUrl').value=p.tryonUrl||'';$('#pTKey').value=p.tryonKey||'';$('#pPhoto').innerHTML=safeImg(p.photo)?`<img src="${esc(safeImg(p.photo))}" alt="Boy fotoğrafın">`:'Ekle';$('#pFace').innerHTML=safeImg(p.face)?`<img src="${esc(safeImg(p.face))}" alt="Yüz fotoğrafın">`:'Ekle';
+ $('#meas').innerHTML=MEAS.map(m=>`<label>${m[1]} <input type="number" data-m="${m[0]}" min="${m[2]}" max="${m[3]}" inputmode="decimal" value="${esc(p.m[m[0]])}"></label>`).join('');if(![...$('#pSkin').options].some(o=>o.value===p.skin))$('#pSkin').insertAdjacentHTML('beforeend',`<option value="${esc(hexOk(p.skin))}">Fotoğrafımdan</option>`);$('#pSkin').value=p.skin;$('#pHairS').value=p.hairStyle||'orta';$('#pHair').value=p.hair;
+ $('#sizeInfo').textContent='Ölçülerine göre önerilen beden: '+sizeFor(p.m);$('#dataInfo').textContent=(DB?'Verilerin hesabında saklanıyor, her cihazından görürsün.':'Verilerin şimdilik bu cihazda saklanıyor.')+` ${ST.tries.length} deneme, ${ST.items.length} dolap parçası, ${ST.outfits.length} kombin, ${ST.exps.length} harcama.`;applyTheme();renderFin()}
+$('#pTUrl').onchange=e=>{ST.profile.tryonUrl=e.target.value.trim().replace(/\/+$/,'');saveProfile();RF.key='';renderFeed()};$('#pTKey').onchange=e=>{ST.profile.tryonKey=e.target.value.trim();saveProfile()};
+$('#pName').oninput=e=>{ST.profile.name=e.target.value;$('#dName').textContent=e.target.value||'Hesabım';saveProfile()};
+$('#meas').addEventListener('input',e=>{const k=e.target.dataset.m;if(!k)return;ST.profile.m[k]=+e.target.value||ST.profile.m[k];$('#sizeInfo').textContent='Ölçülerine göre önerilen beden: '+sizeFor(ST.profile.m);saveProfile();if(T)build3D()});
+$('#pHairS').onchange=e=>{ST.profile.hairStyle=e.target.value;saveProfile();if(T)build3D()};
+$('#pSkin').onchange=e=>{ST.profile.faceKP&&(ST.profile.faceKP.autoSkin=false);ST.profile.skin=e.target.value;saveProfile();if(T)build3D()};$('#pHair').onchange=e=>{ST.profile.hair=e.target.value;saveProfile();if(T)build3D()};
+async function upPhoto(key){const f=await pickFile();if(!f)return;toast('Fotoğraf yükleniyor…');try{const c=await blobToCanvas(f,key==='face'?512:1100);const bl=await toBlob(c,'image/jpeg',.86);ST.profile[key]=await storeImg(bl);await put(ST.profile);renderBase();if($('#drawer').classList.contains('open'))renderDrawer();if(key==='face'||!ST.profile.faceKP){ST.profile.faceKP=null;closeDrawer();openFaceSetup()}else toast('Fotoğraf eklendi')}catch(e){toast('Fotoğraf eklenemedi')}}
+
+/* ---------- events ---------- */
+let wipeArm=0,delArm='';
+document.addEventListener('click',async e=>{const t=e.target;const A=t.closest('[data-act]');const a=A&&A.dataset.act;const d=k=>{const el=t.closest('['+k+']');return el?el.getAttribute(k):null};
+ if(a==='scrim'&&t===A){closeModal();return}
+ if(a==='closeModal'){closeModal();return}
+ if(a==='closeDrawer'){closeDrawer();return}
+ if(a==='uploadPhoto'){upPhoto('photo');return}
+ if(a==='uploadFace'){upPhoto('face');return}
+ if(a==='chat'){openChat();return}
+ if(a==='realTry'){realTry();return}
+ if(a==='newModel'){openNewModel();return}
+ if(a==='faceSetup'){closeDrawer();openFaceSetup();return}
+ if(a==='snap'){if(!cur.length){toast('Önce bir şey dene');return}const bl=await makeSnap();if(!bl)return;const u=await storeImg(bl);for(const l of cur){const tr=ST.tries.find(x=>x.g.id===l.g.id);if(tr)await put({...tr,snap:u,light})}toast('Görünüm Denediklerim\'e kaydedildi');return}
+ if(a==='buyCur'){if(!sel&&!cur.length){toast('Önce bir şey dene');return}const l=sel||cur[cur.length-1];openBuy(l.g);return}
+ if(a==='clearOn'){cur=[];sel=null;renderLayers();return}
+ if(a==='addPhoto'){openAdd({target:'wardrobe',autoPick:1});return}
+ if(a==='addLink'){openAdd({target:'wardrobe'});return}
+ if(a==='aiOutfit'){aiOutfit();return}
+ if(a==='aiFin'){aiFin();return}
+ if(a==='pickMode'){if(!pick){pick=new Set();renderDolap();toast('Kombine eklemek istediğin parçalara dokun');return}if(pick.size<2){pick=null;renderDolap();return}await put({id:'o'+nid(),kind:'outfit',name:($('#occIn').value.trim()||occSel)+' kombinim',occ:occSel,ids:[...pick],note:'',date:today()});pick=null;dTab='outfits';renderDolap();toast('Kombinlerim\'e kaydedildi');return}
+ if(a==='wipe'){if(Date.now()-wipeArm>4000){wipeArm=Date.now();$('#wipeBtn').textContent='Emin misin? Tekrar dokun';return}const docs=[...ST.tries,...ST.items,...ST.outfits,...ST.exps];for(const x of docs)await del(x);ST.profile={...ST.profile,name:'',photo:'',face:''};await put(ST.profile);cur=[];sel=null;$('#wipeBtn').textContent='Tüm verilerimi sil';renderAll();renderDrawer();toast('Veriler silindi');return}
+ let v;
+ if(v=d('data-save')){e.preventDefault();openSave(v);return}
+ if(v=d('data-model')){ST.profile.activeModel=v;saveProfile();REAL=null;renderBase();return}
+ if(t.closest('[data-fsize]')){fSize=!fSize;renderFeed();return}
+ if(v=d('data-fcolor')){fColor=fColor===v?'':v;renderFeed();return}
+ if(v=d('data-collopen')){openColl=v;renderColls();return}
+ if(t.closest('[data-collback]')){openColl=null;cdelArm='';renderColls();return}
+ if(v=d('data-colldel')){if(cdelArm!==v){cdelArm=v;t.textContent='Emin misin?';return}const c=ST.colls.find(x=>x.id===v);if(c)await del(c);openColl=null;cdelArm='';renderColls();renderFeed();return}
+ if(v=d('data-collrm')){const c=ST.colls.find(x=>x.id===openColl);if(c){const vs=c.entries.filter(e=>entryView(e));const en=vs[+v];await put({...c,entries:c.entries.filter(x=>x!==en)});renderColls();renderFeed();renderTries()}return}
+ if(v=d('data-colltry')){const c=ST.colls.find(x=>x.id===openColl);if(c){const en=c.entries.filter(e=>entryView(e))[+v],vw=entryView(en);if(vw.ids)tryIds(vw.ids);else if(vw.prod){toast('Ürün hazırlanıyor…');try{tryOn(await garmentFromUrl(vw.prod))}catch(e){toast(e.message)}}else if(vw.g)tryOn({...vw.g})}return}
+ if(v=d('data-go')){go(v);return}
+ if(v=d('data-theme-set')){ST.profile.theme=v;applyTheme();saveProfile();return}
+ if(v=d('data-light')){light=v;renderLights();return}
+ if(v=d('data-feedcat')){feedCat=v;renderFeed();return}
+ if(v=d('data-tryreal')){const f=RF.items&&RF.items[+v];if(f){toast('Ürün hazırlanıyor…');try{tryOn(await garmentFromUrl(f))}catch(e){toast(e.message)}}return}
+ if(v=d('data-tryfeed')){const f=FEED.find(x=>x.id===v);if(!f)return;const P=ST.profile,cb=BUILTIN.find(m=>m.id===P.activeModel);if(cb&&!PRE.has(cb.k+'_'+f.pid)){const o=BUILTIN.find(m=>PRE.has(m.k+'_'+f.pid));if(o){P.activeModel=o.id;saveProfile();toast(f.name+' '+o.label+' üzerinde hazır')}}tryOn({...f},!!(cb&&cb.id!==P.activeModel));return}
+ if(v=d('data-rm')){const l=cur[+v];cur.splice(+v,1);if(sel===l)sel=cur[cur.length-1]||null;renderLayers();return}
+ if(v=d('data-sel')){sel=cur[+v];renderLayers();return}
+ if(v=d('data-triesf')){triesF=v;renderTries();return}
+ if(v=d('data-retry')){const tr=ST.tries.find(x=>x.id===v);if(tr)tryOn(tr.g);return}
+ if(v=d('data-buytry')){const tr=ST.tries.find(x=>x.id===v);if(tr)openBuy(tr.g,tr);return}
+ if(v=d('data-deltry')){if(delArm!==v){delArm=v;t.textContent='Emin misin?';return}const tr=ST.tries.find(x=>x.id===v);if(tr)await del(tr);delArm='';renderTries();return}
+ if(v=d('data-itemsf')){itemsF=v;renderDolap();return}
+ if(v=d('data-pick')){pick.has(v)?pick.delete(v):pick.add(v);renderDolap();return}
+ if(v=d('data-wear')){const i=ST.items.find(x=>x.id===v);if(i){await put({...i,wears:(i.wears||0)+1});renderDolap();toast('Bugün giydin, kaydettim')}return}
+ if(v=d('data-tryitem')){const i=ST.items.find(x=>x.id===v);if(i)tryOn(i.g);return}
+ if(v=d('data-delitem')){if(delArm!==v){delArm=v;t.textContent='Emin misin?';return}const i=ST.items.find(x=>x.id===v);if(i)await del(i);delArm='';renderDolap();return}
+ if(v=d('data-occ')){occSel=v;renderDolap();return}
+ if(v=d('data-savesugg')){const s=sugg[+v];if(s){await put({id:'o'+nid(),kind:'outfit',name:s.ad,occ:s.occ,ids:s.ids,note:s.neden,date:today()});sugg.splice(+v,1);renderDolap();toast('Kombinlerim\'e kaydedildi')}return}
+ if(v=d('data-trysugg')){const s=sugg[+v];if(s)tryIds(s.ids);return}
+ if(v=d('data-tryoutfit')){const o=ST.outfits.find(x=>x.id===v);if(o)tryIds(o.ids);return}
+ if(v=d('data-deloutfit')){if(delArm!==v){delArm=v;t.textContent='Emin misin?';return}const o=ST.outfits.find(x=>x.id===v);if(o)await del(o);delArm='';renderDolap();return}
+ if(v=d('data-delexp')){const x=ST.exps.find(y=>y.id===v);if(x)await del(x);renderFin();return}
+});
+$('#menuBtn').onclick=openDrawer;
+$('#dItems').onclick=()=>{dTab='items';renderDolap()};$('#dColls').onclick=()=>{dTab='colls';renderDolap()};$('#dOutfits').onclick=()=>{dTab='outfits';renderDolap()};
+$('#linkForm').onsubmit=e=>{e.preventDefault();const v=$('#linkIn').value.trim();if(!parseLink(v)){toast('Geçerli bir ürün linki yapıştır');return}linkFlow(v);$('#linkIn').value=''};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').innerHTML)closeModal();else closeDrawer()}});
+
+function renderAll(){applyTheme();renderBase();renderLayers();renderLights();renderFeed();renderTries();renderDolap();renderFin()}
+renderAll();go(location.hash.slice(1)||'kabin');
+}
+</script>
+</body>
+</html>
