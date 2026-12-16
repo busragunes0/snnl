@@ -401,7 +401,9 @@ const SHOPFEED=[{"id": "z00881010712", "name": "Kombi̇ne korse tarzi top", "sto
 FEED.unshift(...SHOPFEED);
 const BUILTIN=[{id:'um1',k:'u1',img:'real/u1.jpg',label:'Selin'},{id:'um2',k:'u2',img:'real/u2.jpg',label:'Leyla'},{id:'um3',k:'u3',img:'real/u3.jpg',label:'Ada'},{id:'um4',k:'u4',img:'real/u4.jpg',label:'Can'},{id:'um5',k:'u5',img:'real/u5.jpg',label:'Emre'},{id:'um6',k:'u6',img:'real/u6.jpg',label:'Kerem'},{id:'bm1',k:'00034',img:'real/h_00034.jpg',label:'Ela'},{id:'bm2',k:'01992',img:'real/h_01992.jpg',label:'Defne'},{id:'bm3',k:'00035',img:'real/h_00035.jpg',label:'Nil'}];
 const PRE=new Set(/*PRE*/['00034_04469','00034_09133','00034_09176','00034_09236','00034_09263','00034_09290','00034_10165','00035_04469','00035_09133','00035_09176','00035_09236','00035_09290','00035_09305','01992_04469','01992_09176','01992_09236','01992_09256','01992_09263','01992_09290','01992_09305','01992_10165']);
-function autoReal(){const b=BUILTIN.find(m=>m.id===ST.profile.activeModel);const gs=cur.filter(l=>l.g.img);if(b&&gs.length===1&&gs[0].g.pid&&PRE.has(b.k+'_'+gs[0].g.pid)){REAL={url:'real/r_'+b.k+'_'+gs[0].g.pid+'.jpg',ids:[gs[0].g.id],auto:1};return}if(gs.length){const cu=vtoGet(gs.map(l=>l.g.id));if(cu){REAL={url:cu,ids:gs.map(l=>l.g.id),auto:1};return}}if(gs.length&&gs.every(l=>l.g.shop)){const bp=basePhoto();if(bp){REAL={url:bp,ids:gs.map(l=>l.g.id),auto:1,pending:1};return}}if(REAL&&REAL.auto)REAL=null}
+let RT=false,KICK=0;const NOAUTO=new Set();
+function kickReal(){clearTimeout(KICK);KICK=setTimeout(()=>{if(!RT&&realOn()&&REAL.pending)realTry()},500)}
+function autoReal(){const b=BUILTIN.find(m=>m.id===ST.profile.activeModel);const gs=cur.filter(l=>l.g.img);if(b&&gs.length===1&&gs[0].g.pid&&PRE.has(b.k+'_'+gs[0].g.pid)){REAL={url:'real/r_'+b.k+'_'+gs[0].g.pid+'.jpg',ids:[gs[0].g.id],auto:1};return}if(gs.length){const cu=vtoGet(gs.map(l=>l.g.id));if(cu){REAL={url:cu,ids:gs.map(l=>l.g.id),auto:1};return}}if(gs.length){const bp=basePhoto();if(bp){const nf=NOAUTO.has(vtoKey(gs.map(l=>l.g.id)));REAL={url:bp,ids:gs.map(l=>l.g.id),auto:1,pending:nf?0:1,failed:nf?1:0};return}}if(REAL&&REAL.auto)REAL=null}
 
 const LIGHTS=[['gun','Gün ışığı','#ffd98a'],['beyaz','Beyaz ışık','#e8f1ff'],['aksam','Akşam','#ff9a5a'],['magaza','Mağaza','#fff6e6'],['gece','Gece','#6a4cff']];
 const LNAME=Object.fromEntries(LIGHTS.map(l=>[l[0],l[1]]));
@@ -477,7 +479,7 @@ let cur=[],sel=null,cmp=50,light='gun',mode='photo',feedCat='Hepsi';
 const stage=$('#stage');
 let REAL=null;
 function realOn(){return REAL&&cur.length&&REAL.ids.length===cur.filter(l=>l.g.img).length&&REAL.ids.every(id=>cur.some(l=>l.g.id===id))}
-function renderBase(){autoReal();const p=basePhoto();const h=p?`<img src="${esc(p)}" alt="Fotoğrafın">`:MANNEQUIN;const ro=realOn();$('#tagA').textContent=ro&&REAL.pending?'Giydirme sırada':'Sonra';$('#baseA').innerHTML=ro?`<img src="${esc(safeImg(REAL.url))}" alt="Giydirilmiş halin">`:h;$('#baseB').innerHTML=h;$('#layers').hidden=!!ro;$('#nophoto').hidden=!!p||mode==='3d';renderModels()}
+function renderBase(){autoReal();const p=basePhoto();const h=p?`<img src="${esc(p)}" alt="Fotoğrafın">`:MANNEQUIN;const ro=realOn();$('#tagA').textContent=ro&&REAL.pending?'Giydiriliyor…':ro&&REAL.failed?'Giydirilemedi':'Sonra';$('#baseA').innerHTML=ro?`<img src="${esc(safeImg(REAL.url))}" alt="Giydirilmiş halin">`:h;$('#baseB').innerHTML=h;$('#layers').hidden=!!ro;$('#nophoto').hidden=!!p||mode==='3d';renderModels();if(ro&&REAL.pending)kickReal()}
 function renderLayers(){renderBase();cur.sort((a,b)=>ZORD.indexOf(a.slot)-ZORD.indexOf(b.slot));$('#layers').innerHTML=cur.map((l,i)=>`<div class="layer${l===sel?' sel':''}" data-i="${i}" style="left:${l.x/3}%;top:${l.y/6}%;width:${l.w/3}%;height:${l.h/6}%;transform:rotate(${l.r}deg) scale(${l.s})">${garHTML(l.g)}</div>`).join('');
  $('#onList').innerHTML=cur.length?cur.map((l,i)=>`<button data-sel="${i}" aria-pressed="${l===sel}">${esc(l.g.name)} <b data-rm="${i}" aria-label="Çıkar" role="button">×</b></button>`).join(''):'<span class="note">Henüz bir şey denemedin. Aşağıdan seç ya da link yapıştır.</span>';
  $('#sliders').hidden=!sel||mode==='3d';if(sel){$('#sScale').value=Math.round(sel.s*100);$('#sRot').value=sel.r}
@@ -745,16 +747,17 @@ async function hfBrowser(person,garment,desc){if(!GC)GC=await import('./lib/grad
 const VK='aynam-vto';const vtoKey=ids=>(ST.profile.activeModel||'me')+'|'+ids.slice().sort().join(',');
 function vtoGet(ids){try{return (JSON.parse(localStorage.getItem(VK)||'{}'))[vtoKey(ids)]||''}catch(e){return''}}
 function vtoSet(ids,url){try{const o=JSON.parse(localStorage.getItem(VK)||'{}');o[vtoKey(ids)]=url;const ks=Object.keys(o);while(ks.length>6)delete o[ks.shift()];localStorage.setItem(VK,JSON.stringify(o))}catch(e){}}
-async function realTry(){const p=ST.profile;if(!basePhoto()){toast('Önce boy fotoğrafını ekle ya da hazır bir model seç');openNewModel();return}
+async function realTry(){if(RT)return;RT=true;try{await realTry1()}finally{RT=false}}
+async function realTry1(){const p=ST.profile;NOAUTO.delete(vtoKey(cur.filter(l=>l.g.img).map(l=>l.g.id)));if(!basePhoto()){toast('Önce boy fotoğrafını ekle ya da hazır bir model seç');openNewModel();return}
  const gs=cur.filter(l=>l.g.img&&safeImg(l.g.img)).sort((a,b)=>['bottom','shoe','dress','top','outer','acc'].indexOf(a.slot)-['bottom','shoe','dress','top','outer','acc'].indexOf(b.slot));
  if(!gs.length){toast('Gerçekçi giydirme için ürünün gerçek fotoğrafı lazım. Linki yapıştırıp ürün fotoğrafını ekle.');return}
   if(mode==='3d')setMode('photo');const busy=$('#busy');busy.hidden=false;let person;try{person=await toB64(basePhoto(),1024)}catch(e){busy.hidden=true;toast('Fotoğrafın açılamadı');return}
- let engine='';try{for(let i=0;i<gs.length;i++){busy.textContent=`Giydiriliyor${gs.length>1?` (${i+1}/${gs.length})`:''}… 20-60 saniye sürebilir`;const garment=await toB64(safeImg(gs[i].g.img),1024,true);
+ let engine='';try{for(let i=0;i<gs.length;i++){busy.textContent=`Mankene giydiriliyor${gs.length>1?` (${i+1}/${gs.length})`:''}… 20-60 saniye sürebilir`;const garment=await toB64(safeImg(gs[i].g.img),1024,true);
    if(p.tryonUrl){const r=await fetch(p.tryonUrl+'/tryon',{method:'POST',headers:{'content-type':'application/json','x-app-key':p.tryonKey||''},body:JSON.stringify({person,garment,description:gs[i].g.name})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||'Sunucu cevap vermedi');person=j.image;engine=j.engine}
    else{person=await hfBrowser(person,garment,gs[i].g.name);engine='hf'}}
   const blob=await (await fetch('data:image/png;base64,'+person)).blob();const url=await storeImg(blob);REAL={url,ids:gs.map(l=>l.g.id)};if(/^data:/.test(url))vtoSet(REAL.ids,url);cmp=50;renderLayers();
   for(const l of gs){const tr=ST.tries.find(x=>x.g.id===l.g.id);if(tr)await put({...tr,snap:url,real:true})}toast(engine==='google'?'Hazır':'Hazır (ücretsiz model)')}
- catch(e){const m=String(e&&(e.message||e))||'';toast(/quota|ZeroGPU|exceeded/i.test(m)?'Bugünkü ücretsiz giydirme hakkın doldu, yarın yenilenir.':/Failed to fetch|NetworkError|Load failed|Content Security/i.test(m)?'Gerçekçi giydirme bu önizlemede çalışmıyor. busragunes0.github.io/snnl sitesinde ya da uygulamada dene.':'Giydirme şu an yapılamadı, biraz sonra tekrar dene.');console.warn(m)}
+ catch(e){const m=String(e&&(e.message||e))||'';NOAUTO.add(vtoKey(gs.map(l=>l.g.id)));if(REAL&&REAL.pending)REAL={...REAL,pending:0,failed:1};renderBase();toast(/quota|ZeroGPU|exceeded/i.test(m)?'Bugünkü ücretsiz giydirme hakkın doldu, yarın yenilenir.':/Failed to fetch|NetworkError|Load failed|Content Security/i.test(m)?'Gerçekçi giydirme bu önizlemede çalışmıyor. busragunes0.github.io/snnl sitesinde ya da uygulamada dene.':'Giydirme şu an yapılamadı, biraz sonra tekrar dene.');console.warn(m)}
  busy.hidden=true}
 
 async function garmentFromUrl(f){const r=await fetch(imgUrl(f.image));if(!r.ok)throw new Error('Ürün fotoğrafı alınamadı');const bl=await r.blob();const c=await blobToCanvas(bl,900);const out=await toBlob(c,'image/jpeg',.9);
