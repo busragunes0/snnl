@@ -401,7 +401,7 @@ const SHOPFEED=[{"id": "z00881010712", "name": "Kombi̇ne korse tarzi top", "sto
 FEED.unshift(...SHOPFEED);
 const BUILTIN=[{id:'um1',k:'u1',img:'real/u1.jpg',label:'Selin'},{id:'um2',k:'u2',img:'real/u2.jpg',label:'Leyla'},{id:'um3',k:'u3',img:'real/u3.jpg',label:'Ada'},{id:'um4',k:'u4',img:'real/u4.jpg',label:'Can'},{id:'um5',k:'u5',img:'real/u5.jpg',label:'Emre'},{id:'um6',k:'u6',img:'real/u6.jpg',label:'Kerem'},{id:'bm1',k:'00034',img:'real/h_00034.jpg',label:'Ela'},{id:'bm2',k:'01992',img:'real/h_01992.jpg',label:'Defne'},{id:'bm3',k:'00035',img:'real/h_00035.jpg',label:'Nil'}];
 const PRE=new Set(/*PRE*/['00034_04469','00034_09133','00034_09176','00034_09236','00034_09263','00034_09290','00034_10165','00035_04469','00035_09133','00035_09176','00035_09236','00035_09290','00035_09305','01992_04469','01992_09176','01992_09236','01992_09256','01992_09263','01992_09290','01992_09305','01992_10165']);
-function autoReal(){const b=BUILTIN.find(m=>m.id===ST.profile.activeModel);const gs=cur.filter(l=>l.g.img);if(b&&gs.length===1&&gs[0].g.pid&&PRE.has(b.k+'_'+gs[0].g.pid)){REAL={url:'real/r_'+b.k+'_'+gs[0].g.pid+'.jpg',ids:[gs[0].g.id],auto:1};return}if(gs.length&&gs.every(l=>l.g.shop)){const bp=basePhoto();if(bp){REAL={url:bp,ids:gs.map(l=>l.g.id),auto:1,pending:1};return}}if(REAL&&REAL.auto)REAL=null}
+function autoReal(){const b=BUILTIN.find(m=>m.id===ST.profile.activeModel);const gs=cur.filter(l=>l.g.img);if(b&&gs.length===1&&gs[0].g.pid&&PRE.has(b.k+'_'+gs[0].g.pid)){REAL={url:'real/r_'+b.k+'_'+gs[0].g.pid+'.jpg',ids:[gs[0].g.id],auto:1};return}if(gs.length){const cu=vtoGet(gs.map(l=>l.g.id));if(cu){REAL={url:cu,ids:gs.map(l=>l.g.id),auto:1};return}}if(gs.length&&gs.every(l=>l.g.shop)){const bp=basePhoto();if(bp){REAL={url:bp,ids:gs.map(l=>l.g.id),auto:1,pending:1};return}}if(REAL&&REAL.auto)REAL=null}
 
 const LIGHTS=[['gun','Gün ışığı','#ffd98a'],['beyaz','Beyaz ışık','#e8f1ff'],['aksam','Akşam','#ff9a5a'],['magaza','Mağaza','#fff6e6'],['gece','Gece','#6a4cff']];
 const LNAME=Object.fromEntries(LIGHTS.map(l=>[l[0],l[1]]));
@@ -738,16 +738,23 @@ Sadece senin bir sonraki cevabını yaz.`;
 
 /* ---------- realistic try-on ---------- */
 async function toB64(src,max,flat){const im=await loadImg(src);const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');if(flat){x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9).split(',')[1]}
+let GC=null;
+async function hfBrowser(person,garment,desc){if(!GC)GC=await import('./lib/gradio-client.js');const c=await GC.Client.connect('yisol/IDM-VTON');const b=s=>fetch('data:image/jpeg;base64,'+s).then(r=>r.blob());
+ const res=await c.predict('/tryon',[{background:GC.handle_file(await b(person)),layers:[],composite:null},GC.handle_file(await b(garment)),desc||'a garment',true,true,30,42]);
+ const o=res.data&&res.data[0];const u=o&&(o.url||o.path);if(!u)throw new Error('Giydirme sonucu boş döndü');const bl=await (await fetch(u)).blob();return (await b2url(bl)).split(',')[1]}
+const VK='aynam-vto';const vtoKey=ids=>(ST.profile.activeModel||'me')+'|'+ids.slice().sort().join(',');
+function vtoGet(ids){try{return (JSON.parse(localStorage.getItem(VK)||'{}'))[vtoKey(ids)]||''}catch(e){return''}}
+function vtoSet(ids,url){try{const o=JSON.parse(localStorage.getItem(VK)||'{}');o[vtoKey(ids)]=url;const ks=Object.keys(o);while(ks.length>6)delete o[ks.shift()];localStorage.setItem(VK,JSON.stringify(o))}catch(e){}}
 async function realTry(){const p=ST.profile;if(!basePhoto()){toast('Önce boy fotoğrafını ekle ya da hazır bir model seç');openNewModel();return}
  const gs=cur.filter(l=>l.g.img&&safeImg(l.g.img)).sort((a,b)=>['bottom','shoe','dress','top','outer','acc'].indexOf(a.slot)-['bottom','shoe','dress','top','outer','acc'].indexOf(b.slot));
  if(!gs.length){toast('Gerçekçi giydirme için ürünün gerçek fotoğrafı lazım. Linki yapıştırıp ürün fotoğrafını ekle.');return}
- if(!p.tryonUrl){toast('Hesabım panelinde giydirme sunucusunun adresini gir');openDrawer();setTimeout(()=>$('#pTUrl').focus(),300);return}
- if(mode==='3d')setMode('photo');const busy=$('#busy');busy.hidden=false;let person;try{person=await toB64(basePhoto(),1024)}catch(e){busy.hidden=true;toast('Fotoğrafın açılamadı');return}
+  if(mode==='3d')setMode('photo');const busy=$('#busy');busy.hidden=false;let person;try{person=await toB64(basePhoto(),1024)}catch(e){busy.hidden=true;toast('Fotoğrafın açılamadı');return}
  let engine='';try{for(let i=0;i<gs.length;i++){busy.textContent=`Giydiriliyor${gs.length>1?` (${i+1}/${gs.length})`:''}… 20-60 saniye sürebilir`;const garment=await toB64(safeImg(gs[i].g.img),1024,true);
-   const r=await fetch(p.tryonUrl+'/tryon',{method:'POST',headers:{'content-type':'application/json','x-app-key':p.tryonKey||''},body:JSON.stringify({person,garment,description:gs[i].g.name})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||'Sunucu cevap vermedi');person=j.image;engine=j.engine}
-  const blob=await (await fetch('data:image/png;base64,'+person)).blob();const url=await storeImg(blob);REAL={url,ids:gs.map(l=>l.g.id)};cmp=50;renderLayers();
+   if(p.tryonUrl){const r=await fetch(p.tryonUrl+'/tryon',{method:'POST',headers:{'content-type':'application/json','x-app-key':p.tryonKey||''},body:JSON.stringify({person,garment,description:gs[i].g.name})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||'Sunucu cevap vermedi');person=j.image;engine=j.engine}
+   else{person=await hfBrowser(person,garment,gs[i].g.name);engine='hf'}}
+  const blob=await (await fetch('data:image/png;base64,'+person)).blob();const url=await storeImg(blob);REAL={url,ids:gs.map(l=>l.g.id)};if(/^data:/.test(url))vtoSet(REAL.ids,url);cmp=50;renderLayers();
   for(const l of gs){const tr=ST.tries.find(x=>x.g.id===l.g.id);if(tr)await put({...tr,snap:url,real:true})}toast(engine==='google'?'Hazır':'Hazır (ücretsiz model)')}
- catch(e){toast(/Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message))?'Sunucuya ulaşılamadı. Bu özellik Aynam uygulamasında çalışır.':String(e.message||e))}
+ catch(e){const m=String(e&&(e.message||e))||'';toast(/quota|ZeroGPU|exceeded/i.test(m)?'Bugünkü ücretsiz giydirme hakkın doldu, yarın yenilenir.':/Failed to fetch|NetworkError|Load failed|Content Security/i.test(m)?'Gerçekçi giydirme bu önizlemede çalışmıyor. busragunes0.github.io/snnl sitesinde ya da uygulamada dene.':'Giydirme şu an yapılamadı, biraz sonra tekrar dene.');console.warn(m)}
  busy.hidden=true}
 
 async function garmentFromUrl(f){const r=await fetch(imgUrl(f.image));if(!r.ok)throw new Error('Ürün fotoğrafı alınamadı');const bl=await r.blob();const c=await blobToCanvas(bl,900);const out=await toBlob(c,'image/jpeg',.9);
