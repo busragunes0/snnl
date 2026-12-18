@@ -215,6 +215,57 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
 .sheet .chips{flex-wrap:wrap;overflow:visible}.tchip{display:grid;text-align:left;gap:1px;padding:8px 12px;height:auto;border-radius:14px}.tchip small{font-weight:400;opacity:.7;font-size:12px}
 .ai-off .ai{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== TOPLULUK ===== */
+nav.bot{grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.bot button{font-size:12px}
+.kxreal{width:min(430px,100%);display:grid;gap:10px;background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:14px}
+.kxsw{display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px 0;font-weight:700;font-size:14px;text-align:left;min-height:40px}
+.kxsw small{font-weight:500;color:var(--mut);font-size:12px}.kxsw span{line-height:1.25}
+.kxsw i{flex:none;width:42px;height:24px;border-radius:999px;background:var(--surf2);border:1.5px solid var(--line);position:relative;transition:background .2s}
+.kxsw i::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:var(--mut);transition:transform .2s,background .2s}
+.kxsw[aria-pressed=true] i{background:var(--acc);border-color:var(--acc)}
+.kxsw[aria-pressed=true] i::after{transform:translateX(18px);background:var(--accink)}
+.kxstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,72%);gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.kxstrip>*{scroll-snap-align:start}
+.kxcard{background:var(--surf);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.kxph{position:relative;aspect-ratio:3/4;background:var(--surf2)}
+.kximg{border:0;padding:0;margin:0;width:100%;height:100%;display:block;background:none}
+.kximg img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.kxblur{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;pointer-events:none}
+.kxblur::before{content:"◌ "}
+.kxtw{position:absolute;top:8px;left:8px;background:var(--acc);color:var(--accink);font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;pointer-events:none}
+.kxbd{padding:10px 12px 12px;display:grid;gap:6px;align-content:start}
+.kxwho{display:flex;gap:8px;align-items:center;border:0;background:none;padding:0;text-align:left;color:inherit;min-height:40px}
+.kxwho span{display:grid;line-height:1.2}.kxwho b{font-size:14px}.kxwho small{font-size:12px;color:var(--mut)}
+.kxav{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.kxav.big{width:56px;height:56px;font-size:22px}
+.kxnm{font-weight:700;font-size:15px;line-height:1.25}
+.kxtags{display:flex;flex-wrap:wrap;gap:4px}.kxtags span{font-size:12px;background:var(--surf2);border-radius:999px;padding:2px 8px}
+.kxtags .kxstore{background:var(--ink);color:var(--bg);font-weight:700}
+.kxtx{margin:0;font-size:14px}
+.kxcard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.kxcard.row{grid-template-columns:120px minmax(0,1fr);grid-template-rows:auto}
+.kxcard.row .kxph{aspect-ratio:auto;min-height:170px}
+.kxf{margin-bottom:12px}
+.kxpeople{display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
+.kxperson{display:grid;justify-items:center;gap:3px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center;color:inherit}
+.kxperson b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kxperson small{font-size:12px;color:var(--mut)}
+.kxpct{font-size:12px;font-weight:800;background:var(--surf2);border-radius:999px;padding:2px 8px}
+.kxpct.tw{background:var(--acc);color:var(--accink)}
+.kxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.kxph1{display:flex;gap:12px;align-items:center}
+.kxnick{font-family:Syne,Manrope,sans-serif;font-weight:800;font-size:22px}
+.kxstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kxstats div{background:var(--surf2);border-radius:14px;padding:8px;text-align:center;display:grid}
+.kxstats b{font-size:20px}.kxstats small{font-size:12px;color:var(--mut)}
+.kxmatch{display:grid;gap:8px;background:var(--blush);border-radius:16px;padding:12px}
+.kxlist{display:grid;gap:10px}
+.kxcount{font-size:13px;background:var(--acc);color:var(--accink);border-radius:999px;padding:2px 10px;font-family:Manrope,sans-serif}
+.kxfl{display:grid;gap:6px}
+.kxfrow{display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:6px 8px}
+.kxfrow .kxwho{flex:1}
+@media(max-width:420px){.kxcard.row{grid-template-columns:100px minmax(0,1fr)}}
+/* ===== TOPLULUK (son) ===== */
 </style>
 </head>
 <body class="ai-off">
@@ -1170,6 +1221,153 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
   if(!tr)return;if(v==='toggle'){tripOpen=tripOpen===tr.id?'-':tr.id;renderTrips()}else if(v==='try'){const p=tr.plan[+b.dataset.k];if(p){cur=[];tryIds(p.ids)}}else if(v==='del'){if(b.textContent!=='Emin misin?'){b.textContent='Emin misin?';return}await del(tr);renderTrips()}else if(v==='redo'){const cap=capsule(tr.styles,tr.days,tr.wx);const old=new Set(tr.list.filter(x=>x.done).map(x=>x.t));const nt={...tr,plan:cap.plan,tmax:cap.tmax,tmin:cap.tmin};nt.list=packList(nt,cap).map(x=>({...x,done:old.has(x.t)}));await put(nt);renderTrips();toast('Bavul planı yenilendi')}return}
 });
 document.addEventListener('change',async e=>{const c=e.target.closest('[data-pack]');if(!c)return;const tr=ST.trips.find(x=>x.id===c.dataset.pack);if(!tr)return;const list=tr.list.map((x,i)=>i===+c.dataset.i?{...x,done:c.checked}:x);await put({...tr,list});renderTrips()});
+
+/* ===== TOPLULUK: Keşfet, Gerçekte Nasıl Duruyor, Tarz Profili (başlangıç) ===== */
+const KXK='aynam-topluluk-v1';
+const KX=(()=>{let o={};try{o=JSON.parse(localStorage.getItem(KXK)||'{}')||{}}catch(e){}return{follow:Array.isArray(o.follow)?o.follow:[],mine:Array.isArray(o.mine)?o.mine:[],twin:!!o.twin,kf:o.kf||'hepsi'}})();
+const kxSave=()=>{try{localStorage.setItem(KXK,JSON.stringify(KX))}catch(e){toast('Tarayıcı hafızası dolu, kaydedilemedi')}};
+const KU=[
+ {id:'elif',nick:'elifstil',boy:165,kilo:58,beden:'S',bio:'Ofiste sade, hafta sonu renkli. Kalıp notlarımı hep yazarım.',c:'#c0607a'},
+ {id:'aylin',nick:'aylin.minimal',boy:163,kilo:61,beden:'M',bio:'Gömlek, geniş paça ve nötr tonlar.',c:'#6d7f6a'},
+ {id:'derin',nick:'derin.kombin',boy:172,kilo:63,beden:'M',bio:'Uzun boylular için kol ve paça boyu yorumları.',c:'#3f6fb5'},
+ {id:'zeyno',nick:'zeyno.giyiniyor',boy:160,kilo:52,beden:'XS',bio:'Minyon ama iddialı. Bol kalıpları hep bir beden küçük alırım.',c:'#d0862c'},
+ {id:'melis',nick:'melis.sokak',boy:168,kilo:70,beden:'L',bio:'Kaban ve ceket bağımlısı, sokak stili.',c:'#7a4b9c'},
+ {id:'selin',nick:'selin.gece',boy:158,kilo:66,beden:'L',bio:'Davet, düğün ve gece elbiseleri. Kısa boylulara notlar.',c:'#b0413e'}];
+const K='real/k/';
+const KP=[
+ ['p1','elif','r04469','r_00034_04469','S','Tam kalıp','Kadife çok kaliteli duruyor, kruvaze yaka göğüste açılmıyor. Ofiste siyah pantolonla giydim.',2],
+ ['p2','elif','r09133','r_00034_09133','S','Dar kalıp','Göğüs kısmı biraz dar, düğmeler gerilmiyor ama rahat nefes almak için M alabilirdim.',6],
+ ['p3','elif','r09176','r_00034_09176','S','Tam kalıp','Pembe tonu ekrandakinden biraz daha soft. Kollar tam bileğimde bitiyor.',9],
+ ['p4','elif','r09263','r_00034_09263','S','Bol kalıp','Zincir deseni çok canlı, kumaş akışkan. Bol durduğu için önden içeri soktum.',14],
+ ['p5','elif','r10165','r_00034_10165','XS','Dar kalıp','Body vücudu sarıyor, kalp yaka çok zarif. Kendi bedenimden bir küçük aldım, tam oldu.',21],
+ ['p6','derin','r04469','r_00035_04469','M','Dar kalıp','172 cm boyumla kısa kollu olduğu için sorun yok, ama boyu bele zor yetişiyor.',3],
+ ['p7','derin','r09133','r_00035_09133','M','Tam kalıp','Askıları ayarlanmıyor ama uzun gövdeme bile oturdu. Jean ile çok iyi.',8],
+ ['p8','derin','r09176','r_00035_09176','L','Tam kalıp','Kollar uzun boylular için yeterli, L aldım ki omuzlarım sıkışmasın.',12],
+ ['p9','derin','r09236','r_00035_09236','M','Bol kalıp','Kırmızısı tam canlı kırmızı, solmuyor. Bağcığı bele toplayınca kalıp güzelleşiyor.',16],
+ ['p10','derin','r09290','r_00035_09290','M','Bol kalıp','Şifon biraz transparan, altına ten rengi atlet şart. Dik yaka boynu uzun gösteriyor.',19],
+ ['p11','derin','r09305','r_00035_09305','M','Tam kalıp','Dantel kollar kaşındırmıyor. Mavi tonu ekrandakiyle aynı.',25],
+ ['p12','zeyno','r09176','r_01992_09176','XS','Bol kalıp','160 cm boyuma kollar uzun geldi, katladım. XS bile bol, ama bol hali de tatlı.',1],
+ ['p13','zeyno','r09236','r_01992_09236','XS','Tam kalıp','Bağcık detayı bel oluşturuyor, minyonlara çok yakışır. Kesinlikle küçük alın.',5],
+ ['p14','zeyno','r09256','r_01992_09256','XS','Tam kalıp','Leopar desen ufak, abartılı durmuyor. Kolsuz olduğu için yazın da giyerim.',7],
+ ['p15','zeyno','r09263','r_01992_09263','XS','Bol kalıp','Desen çok güzel ama boyu bana tunik gibi oldu, kısa boylular dikkat.',11],
+ ['p16','zeyno','r09290','r_01992_09290','XS','Bol kalıp','Balon kollar çok romantik. Bol kalıp, açık mavi jean ile denedim.',15],
+ ['p17','zeyno','r09305','r_01992_09305','XS','Tam kalıp','Pamuklu ve yumuşak, yıkamada çekmedi. Rengi biraz daha koyu geldi.',20],
+ ['p18','zeyno','r10165','r_01992_10165','XS','Dar kalıp','Göğüs kısmı dar kalıp, XS tam vücudumu sardı. Gece için ceketle giydim.',27],
+ ['p19','melis','z02005636','z02005636','L','Bol kalıp','Oversize ama omuzları düşmüyor. 70 kg ile L aldım, içine kalın kazak bile giriyor.',2],
+ ['p20','melis','z02745319','z02745319','L','Tam kalıp','Yün oranı iyi, gerçekten sıcak tutuyor. Kemeri bağlayınca bel çok güzel çıkıyor.',4],
+ ['p21','melis','z08073251','z08073251','M','Tam kalıp','Çift taraflı olması harika, iki ceket gibi. M aldım, kollar biraz kısa.',10],
+ ['p22','melis','z04968232','z04968232','L','Bol kalıp','Suni kürk ama dökülme yapmıyor. Çok hacimli duruyor, kalçamı kapatıyor.',13],
+ ['p23','melis','z03739275','z03739275','Standart','Tam kalıp','Atkının kürk kısmı çok yumuşak, kabanın yakasına takınca ayrı bir hava veriyor.',18],
+ ['p24','aylin','z08741239403','z08741239403','M','Bol kalıp','Oxford gömlek oversize kesim, M bile bol. Önünü pantolona sokunca çok şık.',3],
+ ['p25','aylin','z08741267506','z08741267506','S','Tam kalıp','Saten yüzeyi parlak ama ucuz durmuyor. Altın düğmeler gerçekten ağır ve kaliteli.',6],
+ ['p26','aylin','z04344242706','z04344242706','M','Tam kalıp','163 cm boyuma paça yere değiyor, topukluyla giyiyorum. Bel tam oturdu.',9],
+ ['p27','aylin','z07800777800','z07800777800','S','Dar kalıp','Vücudu saran mini elbise, astarı kalın. Kalça kısmı dar, bir beden büyük alabilirsiniz.',17],
+ ['p28','aylin','z09060534441','z09060534441','M','Bol kalıp','Poplin hafif ütü istiyor. Dik yaka çok temiz duruyor, siyah etekle kombinledim.',23],
+ ['p29','selin','b04161331800-p1','b04161331800-p1','L','Dar kalıp','Işıltısı fotoğraftan daha güzel. Büzgü göbeği gizliyor ama kalıp dar, L aldım.',1],
+ ['p30','selin','b03683662800-p','b03683662800-p','L','Dar kalıp','Midi boyu 158 cm bana bileğe yakın geldi. Vücudu saran kumaş ama kalın, göstermiyor.',5],
+ ['p31','selin','s06392210001-a15','s06392210001-a15','L','Tam kalıp','V yaka derin ama rahatsız etmiyor. Kısa boyuma tam mini boyda oldu.',8],
+ ['p32','selin','s06396650001-c1','s06396650001-c1','M','Dar kalıp','Suni deri ve ince değil. Halter yaka omuzları güzel gösteriyor, M biraz dar geldi.',12],
+ ['p33','selin','s06398715650-a15','s06398715650-a15','L','Tam kalıp','Tül kollar transparan ama astar var. Kına gecesinde giydim, çok iltifat aldım.',22],
+ ['p34','selin','b04343662800-a2d','b04343662800-a2d','L','Tam kalıp','Bardot yaka düşmüyor, silikon bant var. Parlak kumaş fotoğraflarda harika çıkıyor.',30]
+].map(([id,u,pid,img,size,fit,text,ago])=>({id,u,pid,img:K+img+'.jpg',size,fit,text,blur:true,date:new Date(Date.now()-ago*864e5).toISOString()}));
+const KSIZES=['XS','S','M','L','XL','XXL','Standart'],KFITS=['Tam kalıp','Dar kalıp','Bol kalıp'];
+const kxMe=()=>({id:'me',nick:(ST.profile.name||'').trim()||'Sen',boy:+ST.profile.m.boy||165,kilo:+ST.profile.m.kilo||60,beden:(sizeFor(ST.profile.m)||'').split(' ')[0],bio:'Senin paylaşımların',c:'#5a1a2b',me:1});
+const kxUser=id=>id==='me'?kxMe():KU.find(u=>u.id===id);
+const kxPosts=()=>[...KX.mine,...KP].filter(p=>kxUser(p.u)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const kxProd=p=>{const f=FEED.find(x=>x.id===p.pid);return f||p.g||{name:'Ürün',store:'',cat:'Üst'}};
+const kxStore=p=>{const f=kxProd(p);return /^Örnek/.test(f.store||'')?'Trendyol':(f.store||'Mağaza')};
+const kxDiff=u=>{const m=kxMe();return{b:Math.abs(u.boy-m.boy),k:Math.abs(u.kilo-m.kilo)}};
+const kxTwin=u=>{if(!u||u.me)return false;const d=kxDiff(u);return d.b<=3&&d.k<=3};
+const kxPct=u=>{const d=kxDiff(u);return Math.max(5,Math.round(100*Math.exp(-((d.b/7)**2+(d.k/7)**2)/2)))};
+const kxAgo=s=>{const d=Math.floor((Date.now()-new Date(s))/864e5);return d<1?'bugün':d<2?'dün':d<7?d+' gün önce':d<30?Math.floor(d/7)+' hafta önce':Math.floor(d/30)+' ay önce'};
+const kxFollowing=id=>KX.follow.includes(id);
+const kxAv=(u,big)=>`<span class="kxav${big?' big':''}" style="background:${u.c}" aria-hidden="true">${esc(u.nick.charAt(0).toLocaleUpperCase('tr'))}</span>`;
+const kxWho=u=>`<button class="kxwho" data-kprof="${esc(u.id)}" aria-label="${esc(u.nick)} tarz profilini aç">${kxAv(u)}<span><b>@${esc(u.nick)}</b><small>${u.boy} cm · ${u.kilo} kg</small></span></button>`;
+function kxCard(p,o={}){const u=kxUser(p.u),f=kxProd(p),tw=kxTwin(u);return`<article class="kxcard${o.row?' row':''}"><div class="kxph"><button class="kximg" data-kprof="${esc(u.id)}" aria-label="${esc(u.nick)} tarz profilini aç"><img src="${esc(safeImg(p.img)||'')}" alt="${esc(u.nick)} üzerinde ${esc(f.name)}" loading="lazy"></button>${p.blur?'<span class="kxblur">Yüz Bulanıklaştırıldı</span>':''}${tw?'<span class="kxtw">Beden ikizin</span>':''}</div>
+ <div class="kxbd">${o.row?'':kxWho(u)}<div class="kxnm">${esc(f.name)}</div><div class="kxtags"><span class="kxstore">${esc(kxStore(p))}</span><span>Aldığı beden <b>${esc(p.size)}</b></span><span>${esc(p.fit)}</span></div><p class="kxtx">${esc(p.text)}</p><div class="note">${kxAgo(p.date)}</div>
+ <div class="acts"><button class="btn sm pri" data-ktry="${esc(p.id)}">${o.row?'Mankenimde Dene':'Kendi Mankenimde Dene'}</button>${o.row?`<button class="btn sm" data-kadd="${esc(p.id)}">Dolabıma Ekle</button>`:''}</div></div></article>`}
+
+/* Kabin: Gerçekte Nasıl Duruyor */
+let kxLast=null;
+function kxRenderReal(){let box=$('#kxReal');if(!box){box=document.createElement('section');box.id='kxReal';box.className='kxreal';$('#lights').after(box)}
+ const g=kxLast&&cur.some(l=>l.g===kxLast||l.g.id===kxLast.id)?kxLast:(cur.length?cur[cur.length-1].g:null);if(!g){box.hidden=true;return}box.hidden=false;
+ const key=g.pid?'r'+g.pid:g.id;const all=kxPosts().filter(p=>p.u!=='me'&&(p.pid===g.id||p.pid===key||(g.name&&kxProd(p).name===g.name)));const exact=all.length>0;
+ let list=exact?all:kxPosts().filter(p=>p.u!=='me'&&kxProd(p).cat===g.cat);list=list.map(p=>[p,kxPct(kxUser(p.u))]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ const twins=list.filter(p=>kxTwin(kxUser(p.u)));const show=KX.twin?twins:list;const m=kxMe();
+ box.innerHTML=`<div class="sechead"><div><h3>Gerçekte Nasıl Duruyor</h3><p class="note" style="margin:2px 0 0">${exact?`${esc(g.name)} için ${all.length} gerçek görünüm`:`Bu ürün için henüz yorum yok, benzer ${esc((g.cat||'').toLocaleLowerCase('tr'))} parçalardan`} · senin ölçün ${m.boy} cm, ${m.kilo} kg</p></div></div>
+ <button class="kxsw" data-ktwin aria-pressed="${KX.twin}"><i></i><span>Sadece Beden İkizlerimi Göster<br><small>Boyuna ve kilona ±3 yakın olanlar</small></span></button>
+ <div class="kxstrip">${show.length?show.slice(0,12).map(p=>kxCard(p)).join(''):`<div class="empty">${KX.twin?'Bu üründe ölçülerine ±3 cm ve ±3 kg yakın kimse yorum yapmamış. Düğmeyi kapatıp en yakın ölçüleri görebilirsin.':'Henüz yorum yok.'}</div>`}</div>`}
+
+/* Keşfet */
+function kxEnsureView(){if($('#v-kesfet'))return;const s=document.createElement('section');s.id='v-kesfet';s.className='view';s.hidden=true;$('main').appendChild(s);
+ const nb=document.createElement('button');nb.dataset.go='kesfet';nb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Keşfet';$('nav.bot [data-go="hesabim"]').before(nb)}
+function kxRenderKesfet(){const s=$('#v-kesfet');if(!s)return;const f=KX.kf;let ps=kxPosts();
+ if(f==='ikiz')ps=ps.filter(p=>kxTwin(kxUser(p.u)));if(f==='takip')ps=ps.filter(p=>kxFollowing(p.u));
+ const us=KU.map(u=>[u,kxPct(u)]).sort((a,b)=>b[1]-a[1]);
+ s.innerHTML=`<div class="sechead" style="margin-bottom:12px"><div><h2>Keşfet</h2><p class="muted" style="margin:4px 0 0">Mankenler değil, gerçek kullanıcıların üzerindeki kıyafetler</p></div></div>
+ <div class="chips kxf" role="group" aria-label="Keşfet filtresi">${[['hepsi','Herkes'],['ikiz','Beden İkizlerim'],['takip','Takip Ettiklerim']].map(([k,l])=>`<button class="chip" data-kf="${k}" aria-pressed="${f===k}">${l}${k==='takip'?` (${KX.follow.length})`:''}</button>`).join('')}</div>
+ <div class="kxpeople">${us.map(([u,p])=>`<button class="kxperson" data-kprof="${u.id}">${kxAv(u,1)}<b>@${esc(u.nick)}</b><small>${u.boy} cm · ${u.kilo} kg</small><span class="kxpct${kxTwin(u)?' tw':''}">%${p} uyum</span></button>`).join('')}<button class="kxperson" data-kprof="me">${kxAv(kxMe(),1)}<b>Profilim</b><small>${KX.mine.length} paylaşım</small><span class="kxpct">Sen</span></button></div>
+ <div class="kxgrid">${ps.length?ps.map(p=>kxCard(p)).join(''):`<div class="empty">${f==='takip'?'Henüz kimseyi takip etmiyorsun. Bir kullanıcının adına ya da fotoğrafına dokunup Tarz Profilinden takip edebilirsin.':'Ölçülerine ±3 cm ve ±3 kg yakın kimse yok. Hesabım panelinden boy ve kilonu kontrol et.'}</div>`}</div>`}
+
+/* Tarz Profili */
+let kxOpen=null;
+function kxProfile(id){const u=kxUser(id);if(!u)return;kxOpen=id;const ps=kxPosts().filter(p=>p.u===id),pc=kxPct(u),fo=kxFollowing(id);
+ showModal(`<div class="sheet" role="dialog" aria-label="Tarz Profili"><header><h3>Tarz Profili</h3>${X}</header><div class="body">
+ <div class="kxph1">${kxAv(u,1)}<div style="flex:1"><div class="kxnick">@${esc(u.nick)}</div><div class="small muted">${esc(u.bio)}</div></div></div>
+ <div class="kxstats"><div><b>${u.boy}</b><small>cm boy</small></div><div><b>${u.kilo}</b><small>kg</small></div><div><b>${esc(u.beden||'?')}</b><small>beden</small></div><div><b>${ps.length}</b><small>paylaşım</small></div></div>
+ ${u.me?'':`<div class="kxmatch"><div class="row" style="justify-content:space-between"><span><b>Beden İkizin uyum yüzdesi</b><br><small class="muted">Senin ölçün ${kxMe().boy} cm, ${kxMe().kilo} kg${kxTwin(u)?' · beden ikizinsiniz':''}</small></span><span class="hero" style="font-size:32px">%${pc}</span></div><div class="meter"><i style="width:${pc}%"></i></div></div>
+ <button class="btn ${fo?'':'pri'}" data-kfollow="${esc(id)}" aria-pressed="${fo}">${fo?'Takip Ediliyor ✓':'Takip Et'}</button>`}
+ <h3 style="margin-top:6px">${u.me?'Paylaştığın gerçek görünümler':'Aldığı ve yorumladığı parçalar'}</h3>
+ <div class="kxlist">${ps.length?ps.map(p=>kxCard(p,{row:1})).join(''):'<div class="empty">Henüz paylaşım yok. Denediklerim &gt; Aldıklarım bölümünde bir ürüne Gerçek Görünüm Ekle diyebilirsin.</div>'}</div></div></div>`)}
+
+/* Hesabım: takip listesi */
+function kxRenderFollow(){let sec=$('#kxFollowSec');const host=$('#meas')&&$('#meas').closest('.dsec');if(!sec&&host){sec=document.createElement('div');sec.className='dsec';sec.id='kxFollowSec';host.after(sec)}if(!sec)return;
+ const us=KX.follow.map(kxUser).filter(Boolean);
+ sec.innerHTML=`<h3>Takip Ettiğim Tarz Profilleri <span class="kxcount">${us.length}</span></h3>${us.length?`<div class="kxfl">${us.map(u=>`<div class="kxfrow">${kxWho(u)}<span class="kxpct${kxTwin(u)?' tw':''}">%${kxPct(u)}</span><button class="btn sm ghost" data-kfollow="${u.id}">Bırak</button></div>`).join('')}</div>`:'<p class="small muted" style="margin:0">Henüz kimseyi takip etmiyorsun. Keşfet sekmesinde tarzını beğendiğin birinin profilini açıp Takip Et\'e dokun.</p>'}
+ <div class="row"><button class="btn sm" data-kgo="kesfet">Keşfet'e git</button><button class="btn sm" data-kprof="me">Kendi profilim</button></div>`}
+
+/* Aldıklarım: Gerçek Görünüm Ekle */
+async function kxBlurFaces(c){let r=null;try{r=await detectFace(c)}catch(e){}if(!r)return false;const W=c.width,H=c.height,[a,b,m]=r;
+ const d=Math.hypot((b[0]-a[0])*W,(b[1]-a[1])*H),cx=(a[0]+b[0]+m[0])/3*W,cy=((a[1]+b[1])/2*H+m[1]*H)/2-d*.3,rx=d*2.1,ry=d*2.8;
+ const x0=Math.max(0,cx-rx),y0=Math.max(0,cy-ry),w=Math.min(W,cx+rx)-x0,h=Math.min(H,cy+ry)-y0;const t1=document.createElement('canvas');t1.width=Math.max(2,Math.round(w/30));t1.height=Math.max(2,Math.round(h/30));t1.getContext('2d').drawImage(c,x0,y0,w,h,0,0,t1.width,t1.height);
+ const t2=document.createElement('canvas');t2.width=Math.max(4,Math.round(w/5));t2.height=Math.max(4,Math.round(h/5));const t2x=t2.getContext('2d');t2x.imageSmoothingQuality='high';if('filter' in t2x)t2x.filter='blur(3px)';t2x.drawImage(t1,0,0,t2.width,t2.height);
+ const x=c.getContext('2d');x.save();x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.clip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(t2,x0,y0,w,h);x.restore();return true}
+function kxShare(trId){const tr=ST.tries.find(t=>t.id===trId);if(!tr)return;const g=tr.g;const old=KX.mine.find(p=>p.tr===trId);let pic=old?old.img:(safeImg(tr.snap)||safeImg(g.photo)||safeImg(g.img)||'');let own=false;
+ showModal(`<div class="sheet" role="dialog" aria-label="Gerçek Görünüm Ekle"><header><h3>Gerçek Görünüm Ekle</h3>${X}</header><form class="body" id="kxForm">
+ <p class="small muted" style="margin:0"><b>${esc(g.name)}</b>${g.store?' · '+esc(g.store):''}. Paylaşımın Keşfet akışında ve Tarz Profilinde görünür.</p>
+ <div class="drop" id="kxPic" role="button" tabindex="0" aria-label="Fotoğraf seç">${pic?`<img src="${esc(pic)}" alt="">`:'Üzerindeki halinin fotoğrafını ekle'}</div>
+ <div class="grid2"><label>Aldığım beden <select id="kxSize">${KSIZES.map(s=>`<option ${s===(old?old.size:(sizeFor(ST.profile.m)||'').split(' ')[0])?'selected':''}>${s}</option>`).join('')}</select></label>
+ <label>Kalıp <select id="kxFit">${KFITS.map(s=>`<option ${old&&old.fit===s?'selected':''}>${s}</option>`).join('')}</select></label></div>
+ <label>Kısa yorumum <textarea id="kxTxt" rows="3" maxlength="160" placeholder="Örn. Kollar biraz uzun, bir beden küçük alın" required>${esc(old?old.text:'')}</textarea></label>
+ <label style="display:flex;flex-direction:row;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="kxBlur" style="width:22px;height:22px" ${!old||old.blur?'checked':''}> Yüzümü gizle (bulanıklaştır)</label>
+ <p class="note" style="margin:0">Paylaşırken boyun (${kxMe().boy} cm) ve kilon (${kxMe().kilo} kg) Hesabım'daki ölçülerinden alınır.</p></form>
+ <footer><button class="btn pri" form="kxForm" type="submit">Paylaş</button></footer></div>`);
+ $('#kxPic').onclick=async()=>{const f=await pickFile();if(!f)return;const c=await blobToCanvas(f,900);pic=c.toDataURL('image/jpeg',.82);own=true;$('#kxPic').innerHTML=`<img src="${pic}" alt="">`};
+ $('#kxForm').onsubmit=async e=>{e.preventDefault();const btn=$('footer .btn.pri',$('#modal'));if(btn){btn.disabled=true;btn.textContent='Hazırlanıyor…'}let img=pic,blur=$('#kxBlur').checked;
+  if(img){try{const im=await loadImg(img);const k=Math.min(1,560/im.width);const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   if(blur&&(own||img===safeImg(tr.snap)||/^data:/.test(img))){const ok=await kxBlurFaces(c);if(!ok){blur=false;toast('Fotoğrafta yüz bulamadım, olduğu gibi paylaşıldı')}}else blur=false;img=c.toDataURL('image/jpeg',.78)}catch(err){}}
+  const p={id:old?old.id:'m'+nid(),u:'me',tr:trId,pid:g.id,g:{...g},img,size:$('#kxSize').value,fit:$('#kxFit').value,text:$('#kxTxt').value.trim(),blur,date:old?old.date:new Date().toISOString()};
+  KX.mine=[p,...KX.mine.filter(x=>x.id!==p.id)];kxSave();closeModal();toast('Paylaşıldı, Keşfet akışında ve profilinde');renderTries();kxRenderKesfet()}}
+
+/* mevcut ekranlara bağlama */
+const kxGo=go;go=function(v){if(v!=='kesfet')return kxGo(v);kxEnsureView();view='kesfet';$$('.view').forEach(s=>s.hidden=s.id!=='v-kesfet');$$('nav.bot button').forEach(b=>{if(b.dataset.go==='kesfet')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#subt').textContent='Keşfet';if(location.hash!=='#kesfet')history.replaceState(null,'','#kesfet');kxRenderKesfet();window.scrollTo(0,0)};
+const kxTryOn=tryOn;tryOn=function(g){kxLast=g;return kxTryOn.apply(this,arguments)};
+const kxLayers=renderLayers;renderLayers=function(){const r=kxLayers.apply(this,arguments);try{kxRenderReal()}catch(e){}return r};
+const kxTries=renderTries;renderTries=function(){const r=kxTries.apply(this,arguments);for(const t of ST.tries){if(!t.bought)continue;const b=$(`#tries [data-retry="${CSS.escape(t.id)}"]`);if(!b)continue;const sh=KX.mine.some(p=>p.tr===t.id);b.parentElement.insertAdjacentHTML('beforeend',`<button class="btn sm kxshare" data-kshare="${esc(t.id)}">${sh?'Gerçek görünümü düzenle':'Gerçek Görünüm Ekle'}</button>`)}return r};
+const kxDrawer=renderDrawer;renderDrawer=function(){const r=kxDrawer.apply(this,arguments);try{kxRenderFollow()}catch(e){}return r};
+function kxTryPost(p){const f=FEED.find(x=>x.id===p.pid)||p.g;if(!f){toast('Bu ürün artık mağazada yok');return}closeModal();go('kabin');tryOn({...f});toast('Mankeninde deneniyor')}
+document.addEventListener('click',async e=>{const t=e.target;const d=k=>{const el=t.closest('['+k+']');return el?el.getAttribute(k):null};let v;
+ if(t.closest('[data-ktwin]')){KX.twin=!KX.twin;kxSave();kxRenderReal();return}
+ if(v=d('data-kf')){KX.kf=v;kxSave();kxRenderKesfet();return}
+ if(v=d('data-kgo')){closeDrawer();go(v);return}
+ if(v=d('data-kprof')){e.preventDefault();if(t.closest('#drawer'))closeDrawer();kxProfile(v);return}
+ if(v=d('data-kfollow')){const on=kxFollowing(v);KX.follow=on?KX.follow.filter(x=>x!==v):[...KX.follow,v];kxSave();toast(on?'Takipten çıkarıldı':'Takip ediliyor, Keşfet > Takip Ettiklerim\'de görürsün');if($('#modal').innerHTML&&kxOpen===v&&!t.closest('#drawer'))kxProfile(v);kxRenderFollow();if(view==='kesfet')kxRenderKesfet();return}
+ if(v=d('data-ktry')){const p=kxPosts().find(x=>x.id===v);if(p)kxTryPost(p);return}
+ if(v=d('data-kadd')){const p=kxPosts().find(x=>x.id===v);if(!p)return;const f=FEED.find(x=>x.id===p.pid)||p.g;if(!f)return;if(ST.items.some(i=>i.g&&i.g.id===f.id)){toast('Bu parça zaten dolabında');return}await put({id:'i'+nid(),kind:'item',g:{...f},date:today(),wears:0,price:0,fromK:p.id});renderDolap();toast('Dolabına eklendi');return}
+ if(v=d('data-kshare')){kxShare(v);return}
+});
+kxEnsureView();
+/* ===== TOPLULUK (son) ===== */
 
 function renderAll(){applyTheme();renderWx();renderBase();renderLayers();renderLights();renderFeed();renderTries();renderDolap();renderFin()}
 renderAll();go(location.hash.slice(1)||'kabin');
