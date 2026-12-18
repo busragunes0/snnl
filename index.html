@@ -292,6 +292,7 @@ nav.bot button{font-size:12px}
     <div id="three" hidden></div>
     <div class="ov3d" id="ov3d" hidden><button class="pill" id="t3dBefore">Önceki halim</button><button class="pill" data-act="faceSetup">Yüzüm</button><span class="pill" id="sizeTag"></span></div>
    </div>
+   <div class="nophoto" id="rnote" hidden><span id="rnoteT"></span><button class="btn sm" data-act="realTry" style="flex-shrink:0;white-space:nowrap">Tekrar dene</button></div>
    <div class="nophoto" id="nophoto"><span>Şu an mankende deniyorsun. Kendi boy fotoğrafını ekle ya da hazır bir model seç.</span><span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-act="uploadPhoto">Fotoğrafım</button><button class="btn sm" data-act="newModel">Model</button></span></div>
    <div class="lights" id="lights"></div>
   </div>
@@ -468,7 +469,7 @@ const SHOPFEED2=[{"id": "z04968227", "name": "Suni kürk yakalı kuşaklı kaban
 FEED.unshift(...SHOPFEED,...SHOPFEED2);
 const BUILTIN=[{id:'um1',k:'u1',img:'real/u1.jpg',label:'Selin'},{id:'um2',k:'u2',img:'real/u2.jpg',label:'Leyla'},{id:'um3',k:'u3',img:'real/u3.jpg',label:'Ada'},{id:'um4',k:'u4',img:'real/u4.jpg',label:'Can'},{id:'um5',k:'u5',img:'real/u5.jpg',label:'Emre'},{id:'um6',k:'u6',img:'real/u6.jpg',label:'Kerem'},{id:'bm1',k:'00034',img:'real/h_00034.jpg',label:'Ela'},{id:'bm2',k:'01992',img:'real/h_01992.jpg',label:'Defne'},{id:'bm3',k:'00035',img:'real/h_00035.jpg',label:'Nil'}];
 const PRE=new Set(/*PRE*/['u1_z00881010712','00034_04469','00034_09133','00034_09176','00034_09236','00034_09263','00034_09290','00034_10165','00035_04469','00035_09133','00035_09176','00035_09236','00035_09290','00035_09305','01992_04469','01992_09176','01992_09236','01992_09256','01992_09263','01992_09290','01992_09305','01992_10165']);
-let RT=false,KICK=0;const NOAUTO=new Set();
+let RT=false,KICK=0;const NOAUTO=new Set(),RERR=new Map();
 function kickReal(){clearTimeout(KICK);KICK=setTimeout(()=>{if(!RT&&realOn()&&REAL.pending)realTry()},500)}
 function autoReal(){const b=BUILTIN.find(m=>m.id===ST.profile.activeModel);const gs=cur.filter(l=>l.g.img);const pk=gs.length===1?(gs[0].g.pid||gs[0].g.id):'';if(b&&pk&&PRE.has(b.k+'_'+pk)){REAL={url:'real/r_'+b.k+'_'+pk+'.jpg',ids:[gs[0].g.id],auto:1};return}if(gs.length){const cu=vtoGet(gs.map(l=>l.g.id));if(cu){REAL={url:cu,ids:gs.map(l=>l.g.id),auto:1};return}}if(gs.length){const bp=basePhoto();if(bp){const nf=NOAUTO.has(vtoKey(gs.map(l=>l.g.id)));REAL={url:bp,ids:gs.map(l=>l.g.id),auto:1,pending:nf?0:1,failed:nf?1:0};return}}if(REAL&&REAL.auto)REAL=null}
 
@@ -546,7 +547,7 @@ let cur=[],sel=null,cmp=50,light='gun',mode='photo',feedCat='Hepsi';
 const stage=$('#stage');
 let REAL=null;
 function realOn(){return REAL&&cur.length&&REAL.ids.length===cur.filter(l=>l.g.img).length&&REAL.ids.every(id=>cur.some(l=>l.g.id===id))}
-function renderBase(){autoReal();const p=basePhoto();const h=p?`<img src="${esc(p)}" alt="Fotoğrafın">`:MANNEQUIN;const ro=realOn();$('#tagA').textContent=ro&&REAL.pending?'Giydiriliyor…':ro&&REAL.failed?'Giydirilemedi':'Sonra';$('#baseA').innerHTML=ro?`<img src="${esc(safeImg(REAL.url))}" alt="Giydirilmiş halin">`:h;$('#baseB').innerHTML=h;$('#layers').hidden=!!ro;$('#nophoto').hidden=!!p||mode==='3d';renderModels();if(ro&&REAL.pending)kickReal()}
+function renderBase(){autoReal();const p=basePhoto();const h=p?`<img src="${esc(p)}" alt="Fotoğrafın">`:MANNEQUIN;const ro=realOn();$('#tagA').textContent=ro&&REAL.pending?'Giydiriliyor…':ro&&REAL.failed?'Giydirilemedi':'Sonra';$('#baseA').innerHTML=ro?`<img src="${esc(safeImg(REAL.url))}" alt="Giydirilmiş halin">`:h;$('#baseB').innerHTML=h;$('#layers').hidden=!!ro;{const gi=cur.filter(l=>l.g.img),k=gi.length?vtoKey(gi.map(l=>l.g.id)):'';let t='';if(ro&&REAL.failed)t='Giydirilemedi: '+(RERR.get(k)||'ücretsiz giydirme servisi cevap vermedi.');else if(!ro&&gi.length&&mode!=='3d')t=p?'Şu an ürün fotoğrafının yaklaşık yerleşimini görüyorsun, gerçekçi giydirme yapılmadı.':'Gerçekçi giydirme için hazır bir model seç ya da boy fotoğrafını ekle.';$('#rnote').hidden=!t;$('#rnoteT').textContent=t;$('#rnote button').hidden=!p}$('#nophoto').hidden=!!p||mode==='3d';renderModels();if(ro&&REAL.pending)kickReal()}
 function renderLayers(){renderBase();cur.sort((a,b)=>ZORD.indexOf(a.slot)-ZORD.indexOf(b.slot));$('#layers').innerHTML=cur.map((l,i)=>`<div class="layer${l===sel?' sel':''}" data-i="${i}" style="left:${l.x/3}%;top:${l.y/6}%;width:${l.w/3}%;height:${l.h/6}%;transform:rotate(${l.r}deg) scale(${l.s})">${garHTML(l.g)}</div>`).join('');
  $('#onList').innerHTML=cur.length?cur.map((l,i)=>`<button data-sel="${i}" aria-pressed="${l===sel}">${esc(l.g.name)} <b data-rm="${i}" aria-label="Çıkar" role="button">×</b></button>`).join(''):'<span class="note">Henüz bir şey denemedin. Aşağıdan seç ya da link yapıştır.</span>';
  const ro2=realOn();$('#sliders').hidden=!sel||mode==='3d'||ro2;$('#hint').hidden=ro2&&mode!=='3d';if(sel){$('#sScale').value=Math.round(sel.s*100);$('#sRot').value=sel.r}
@@ -835,7 +836,7 @@ async function realTry1(){const p=ST.profile;NOAUTO.delete(vtoKey(cur.filter(l=>
    else{person=await hfBrowser(person,garment,todo[i].g.name,todo[i].g);engine='hf'}}
   const blob=await (await fetch('data:image/png;base64,'+person)).blob();const url=await storeImg(blob);REAL={url,ids:gs.map(l=>l.g.id)};if(/^data:/.test(url))vtoSet(REAL.ids,url);cmp=50;renderLayers();
   for(const l of gs){const tr=ST.tries.find(x=>x.g.id===l.g.id);if(tr)await put({...tr,snap:url,real:true})}toast(engine==='google'?'Hazır':'Hazır (ücretsiz model)')}
- catch(e){const m=String(e&&(e.message||e))||'';NOAUTO.add(vtoKey(gs.map(l=>l.g.id)));if(REAL&&REAL.pending)REAL={...REAL,pending:0,failed:1};renderBase();toast(/quota|ZeroGPU|exceeded/i.test(m)?'Bugünkü ücretsiz giydirme hakkın doldu, yarın yenilenir.':/Failed to fetch|NetworkError|Load failed|Content Security/i.test(m)?'Gerçekçi giydirme bu önizlemede çalışmıyor. busragunes0.github.io/snnl sitesinde ya da uygulamada dene.':'Giydirme şu an yapılamadı, biraz sonra tekrar dene.');console.warn(m)}
+ catch(e){const m=String(e&&(e.message||e))||'';const fm=/quota|ZeroGPU|exceeded/i.test(m)?'Bugünkü ücretsiz giydirme hakkın doldu, yarın yenilenir.':/Failed to fetch|NetworkError|Load failed|Content Security/i.test(m)?'Gerçekçi giydirme bu önizlemede çalışmıyor. busragunes0.github.io/snnl sitesinde ya da uygulamada dene.':'Giydirme şu an yapılamadı, biraz sonra tekrar dene.';NOAUTO.add(vtoKey(gs.map(l=>l.g.id)));RERR.set(vtoKey(gs.map(l=>l.g.id)),fm);if(REAL&&REAL.pending)REAL={...REAL,pending:0,failed:1};renderBase();toast(fm);console.warn(m)}
  busy.hidden=true}
 
 async function garmentFromUrl(f){const r=await fetch(imgUrl(f.image));if(!r.ok)throw new Error('Ürün fotoğrafı alınamadı');const bl=await r.blob();const c=await blobToCanvas(bl,900);const out=await toBlob(c,'image/jpeg',.9);
