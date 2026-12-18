@@ -1222,17 +1222,18 @@ document.addEventListener('click',async e=>{const t=e.target;let b;
 });
 document.addEventListener('change',async e=>{const c=e.target.closest('[data-pack]');if(!c)return;const tr=ST.trips.find(x=>x.id===c.dataset.pack);if(!tr)return;const list=tr.list.map((x,i)=>i===+c.dataset.i?{...x,done:c.checked}:x);await put({...tr,list});renderTrips()});
 
+
 /* ===== TOPLULUK: Keşfet, Gerçekte Nasıl Duruyor, Tarz Profili (başlangıç) ===== */
 const KXK='aynam-topluluk-v1';
 const KX=(()=>{let o={};try{o=JSON.parse(localStorage.getItem(KXK)||'{}')||{}}catch(e){}return{follow:Array.isArray(o.follow)?o.follow:[],mine:Array.isArray(o.mine)?o.mine:[],twin:!!o.twin,kf:o.kf||'hepsi'}})();
 const kxSave=()=>{try{localStorage.setItem(KXK,JSON.stringify(KX))}catch(e){toast('Tarayıcı hafızası dolu, kaydedilemedi')}};
 const KU=[
- {id:'elif',nick:'elifstil',boy:165,kilo:58,beden:'S',bio:'Ofiste sade, hafta sonu renkli. Kalıp notlarımı hep yazarım.',c:'#c0607a'},
- {id:'aylin',nick:'aylin.minimal',boy:163,kilo:61,beden:'M',bio:'Gömlek, geniş paça ve nötr tonlar.',c:'#6d7f6a'},
- {id:'derin',nick:'derin.kombin',boy:172,kilo:63,beden:'M',bio:'Uzun boylular için kol ve paça boyu yorumları.',c:'#3f6fb5'},
- {id:'zeyno',nick:'zeyno.giyiniyor',boy:160,kilo:52,beden:'XS',bio:'Minyon ama iddialı. Bol kalıpları hep bir beden küçük alırım.',c:'#d0862c'},
- {id:'melis',nick:'melis.sokak',boy:168,kilo:70,beden:'L',bio:'Kaban ve ceket bağımlısı, sokak stili.',c:'#7a4b9c'},
- {id:'selin',nick:'selin.gece',boy:158,kilo:66,beden:'L',bio:'Davet, düğün ve gece elbiseleri. Kısa boylulara notlar.',c:'#b0413e'}];
+ {id:'elif',mask:'E*** Y***',nick:'elifstil',boy:165,kilo:58,beden:'S',bio:'Ofiste sade, hafta sonu renkli. Kalıp notlarımı hep yazarım.',c:'#c0607a'},
+ {id:'aylin',mask:'A*** K***',nick:'aylin.minimal',boy:163,kilo:61,beden:'M',bio:'Gömlek, geniş paça ve nötr tonlar.',c:'#6d7f6a'},
+ {id:'derin',mask:'D*** S***',nick:'derin.kombin',boy:172,kilo:63,beden:'M',bio:'Uzun boylular için kol ve paça boyu yorumları.',c:'#3f6fb5'},
+ {id:'zeyno',mask:'Z*** A***',nick:'zeyno.giyiniyor',boy:160,kilo:52,beden:'XS',bio:'Minyon ama iddialı. Bol kalıpları hep bir beden küçük alırım.',c:'#d0862c'},
+ {id:'melis',mask:'M*** T***',nick:'melis.sokak',boy:168,kilo:70,beden:'L',bio:'Kaban ve ceket bağımlısı, sokak stili.',c:'#7a4b9c'},
+ {id:'selin',mask:'S*** Ö***',nick:'selin.gece',boy:158,kilo:66,beden:'L',bio:'Davet, düğün ve gece elbiseleri. Kısa boylulara notlar.',c:'#b0413e'}];
 const K='real/k/';
 const KP=[
  ['p1','elif','r04469','r_00034_04469','S','Tam kalıp','Kadife çok kaliteli duruyor, kruvaze yaka göğüste açılmıyor. Ofiste siyah pantolonla giydim.',2],
@@ -1272,6 +1273,7 @@ const KP=[
 ].map(([id,u,pid,img,size,fit,text,ago])=>({id,u,pid,img:K+img+'.jpg',size,fit,text,blur:true,date:new Date(Date.now()-ago*864e5).toISOString()}));
 const KSIZES=['XS','S','M','L','XL','XXL','Standart'],KFITS=['Tam kalıp','Dar kalıp','Bol kalıp'];
 const kxMe=()=>({id:'me',nick:(ST.profile.name||'').trim()||'Sen',boy:+ST.profile.m.boy||165,kilo:+ST.profile.m.kilo||60,beden:(sizeFor(ST.profile.m)||'').split(' ')[0],bio:'Senin paylaşımların',c:'#5a1a2b',me:1});
+const kxNm=u=>u.me?u.nick:u.mask;
 const kxUser=id=>id==='me'?kxMe():KU.find(u=>u.id===id);
 const kxPosts=()=>[...KX.mine,...KP].filter(p=>kxUser(p.u)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 const kxProd=p=>{const f=FEED.find(x=>x.id===p.pid);return f||p.g||{name:'Ürün',store:'',cat:'Üst'}};
@@ -1282,8 +1284,8 @@ const kxPct=u=>{const d=kxDiff(u);return Math.max(5,Math.round(100*Math.exp(-((d
 const kxAgo=s=>{const d=Math.floor((Date.now()-new Date(s))/864e5);return d<1?'bugün':d<2?'dün':d<7?d+' gün önce':d<30?Math.floor(d/7)+' hafta önce':Math.floor(d/30)+' ay önce'};
 const kxFollowing=id=>KX.follow.includes(id);
 const kxAv=(u,big)=>`<span class="kxav${big?' big':''}" style="background:${u.c}" aria-hidden="true">${esc(u.nick.charAt(0).toLocaleUpperCase('tr'))}</span>`;
-const kxWho=u=>`<button class="kxwho" data-kprof="${esc(u.id)}" aria-label="${esc(u.nick)} tarz profilini aç">${kxAv(u)}<span><b>@${esc(u.nick)}</b><small>${u.boy} cm · ${u.kilo} kg</small></span></button>`;
-function kxCard(p,o={}){const u=kxUser(p.u),f=kxProd(p),tw=kxTwin(u);return`<article class="kxcard${o.row?' row':''}"><div class="kxph"><button class="kximg" data-kprof="${esc(u.id)}" aria-label="${esc(u.nick)} tarz profilini aç"><img src="${esc(safeImg(p.img)||'')}" alt="${esc(u.nick)} üzerinde ${esc(f.name)}" loading="lazy"></button>${p.blur?'<span class="kxblur">Yüz Bulanıklaştırıldı</span>':''}${tw?'<span class="kxtw">Beden ikizin</span>':''}</div>
+const kxWho=u=>`<button class="kxwho" data-kprof="${esc(u.id)}" aria-label="${esc(kxNm(u))} tarz profilini aç">${kxAv(u)}<span><b>${esc(kxNm(u))}</b><small>${u.boy} cm · ${u.kilo} kg</small></span></button>`;
+function kxCard(p,o={}){const u=kxUser(p.u),f=kxProd(p),tw=kxTwin(u);return`<article class="kxcard${o.row?' row':''}"><div class="kxph"><button class="kximg" data-kprof="${esc(u.id)}" aria-label="${esc(kxNm(u))} tarz profilini aç"><img src="${esc(safeImg(p.img)||'')}" alt="${esc(kxNm(u))} üzerinde ${esc(f.name)}" loading="lazy"></button>${p.blur?'<span class="kxblur">Yüz Bulanıklaştırıldı</span>':''}${tw?'<span class="kxtw">Beden ikizin</span>':''}</div>
  <div class="kxbd">${o.row?'':kxWho(u)}<div class="kxnm">${esc(f.name)}</div><div class="kxtags"><span class="kxstore">${esc(kxStore(p))}</span><span>Aldığı beden <b>${esc(p.size)}</b></span><span>${esc(p.fit)}</span></div><p class="kxtx">${esc(p.text)}</p><div class="note">${kxAgo(p.date)}</div>
  <div class="acts"><button class="btn sm pri" data-ktry="${esc(p.id)}">${o.row?'Mankenimde Dene':'Kendi Mankenimde Dene'}</button>${o.row?`<button class="btn sm" data-kadd="${esc(p.id)}">Dolabıma Ekle</button>`:''}</div></div></article>`}
 
@@ -1306,14 +1308,14 @@ function kxRenderKesfet(){const s=$('#v-kesfet');if(!s)return;const f=KX.kf;let 
  const us=KU.map(u=>[u,kxPct(u)]).sort((a,b)=>b[1]-a[1]);
  s.innerHTML=`<div class="sechead" style="margin-bottom:12px"><div><h2>Keşfet</h2><p class="muted" style="margin:4px 0 0">Mankenler değil, gerçek kullanıcıların üzerindeki kıyafetler</p></div></div>
  <div class="chips kxf" role="group" aria-label="Keşfet filtresi">${[['hepsi','Herkes'],['ikiz','Beden İkizlerim'],['takip','Takip Ettiklerim']].map(([k,l])=>`<button class="chip" data-kf="${k}" aria-pressed="${f===k}">${l}${k==='takip'?` (${KX.follow.length})`:''}</button>`).join('')}</div>
- <div class="kxpeople">${us.map(([u,p])=>`<button class="kxperson" data-kprof="${u.id}">${kxAv(u,1)}<b>@${esc(u.nick)}</b><small>${u.boy} cm · ${u.kilo} kg</small><span class="kxpct${kxTwin(u)?' tw':''}">%${p} uyum</span></button>`).join('')}<button class="kxperson" data-kprof="me">${kxAv(kxMe(),1)}<b>Profilim</b><small>${KX.mine.length} paylaşım</small><span class="kxpct">Sen</span></button></div>
+ <div class="kxpeople">${us.map(([u,p])=>`<button class="kxperson" data-kprof="${u.id}">${kxAv(u,1)}<b>${esc(kxNm(u))}</b><small>${u.boy} cm · ${u.kilo} kg</small><span class="kxpct${kxTwin(u)?' tw':''}">%${p} uyum</span></button>`).join('')}<button class="kxperson" data-kprof="me">${kxAv(kxMe(),1)}<b>Profilim</b><small>${KX.mine.length} paylaşım</small><span class="kxpct">Sen</span></button></div>
  <div class="kxgrid">${ps.length?ps.map(p=>kxCard(p)).join(''):`<div class="empty">${f==='takip'?'Henüz kimseyi takip etmiyorsun. Bir kullanıcının adına ya da fotoğrafına dokunup Tarz Profilinden takip edebilirsin.':'Ölçülerine ±3 cm ve ±3 kg yakın kimse yok. Hesabım panelinden boy ve kilonu kontrol et.'}</div>`}</div>`}
 
 /* Tarz Profili */
 let kxOpen=null;
 function kxProfile(id){const u=kxUser(id);if(!u)return;kxOpen=id;const ps=kxPosts().filter(p=>p.u===id),pc=kxPct(u),fo=kxFollowing(id);
  showModal(`<div class="sheet" role="dialog" aria-label="Tarz Profili"><header><h3>Tarz Profili</h3>${X}</header><div class="body">
- <div class="kxph1">${kxAv(u,1)}<div style="flex:1"><div class="kxnick">@${esc(u.nick)}</div><div class="small muted">${esc(u.bio)}</div></div></div>
+ <div class="kxph1">${kxAv(u,1)}<div style="flex:1"><div class="kxnick">${esc(kxNm(u))}</div><div class="small muted">${esc(u.bio)}</div></div></div>
  <div class="kxstats"><div><b>${u.boy}</b><small>cm boy</small></div><div><b>${u.kilo}</b><small>kg</small></div><div><b>${esc(u.beden||'?')}</b><small>beden</small></div><div><b>${ps.length}</b><small>paylaşım</small></div></div>
  ${u.me?'':`<div class="kxmatch"><div class="row" style="justify-content:space-between"><span><b>Beden İkizin uyum yüzdesi</b><br><small class="muted">Senin ölçün ${kxMe().boy} cm, ${kxMe().kilo} kg${kxTwin(u)?' · beden ikizinsiniz':''}</small></span><span class="hero" style="font-size:32px">%${pc}</span></div><div class="meter"><i style="width:${pc}%"></i></div></div>
  <button class="btn ${fo?'':'pri'}" data-kfollow="${esc(id)}" aria-pressed="${fo}">${fo?'Takip Ediliyor ✓':'Takip Et'}</button>`}
