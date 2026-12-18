@@ -497,7 +497,7 @@ function realOn(){return REAL&&cur.length&&REAL.ids.length===cur.filter(l=>l.g.i
 function renderBase(){autoReal();const p=basePhoto();const h=p?`<img src="${esc(p)}" alt="Fotoğrafın">`:MANNEQUIN;const ro=realOn();$('#tagA').textContent=ro&&REAL.pending?'Giydiriliyor…':ro&&REAL.failed?'Giydirilemedi':'Sonra';$('#baseA').innerHTML=ro?`<img src="${esc(safeImg(REAL.url))}" alt="Giydirilmiş halin">`:h;$('#baseB').innerHTML=h;$('#layers').hidden=!!ro;$('#nophoto').hidden=!!p||mode==='3d';renderModels();if(ro&&REAL.pending)kickReal()}
 function renderLayers(){renderBase();cur.sort((a,b)=>ZORD.indexOf(a.slot)-ZORD.indexOf(b.slot));$('#layers').innerHTML=cur.map((l,i)=>`<div class="layer${l===sel?' sel':''}" data-i="${i}" style="left:${l.x/3}%;top:${l.y/6}%;width:${l.w/3}%;height:${l.h/6}%;transform:rotate(${l.r}deg) scale(${l.s})">${garHTML(l.g)}</div>`).join('');
  $('#onList').innerHTML=cur.length?cur.map((l,i)=>`<button data-sel="${i}" aria-pressed="${l===sel}">${esc(l.g.name)} <b data-rm="${i}" aria-label="Çıkar" role="button">×</b></button>`).join(''):'<span class="note">Henüz bir şey denemedin. Aşağıdan seç ya da link yapıştır.</span>';
- $('#sliders').hidden=!sel||mode==='3d';if(sel){$('#sScale').value=Math.round(sel.s*100);$('#sRot').value=sel.r}
+ const ro2=realOn();$('#sliders').hidden=!sel||mode==='3d'||ro2;$('#hint').hidden=ro2&&mode!=='3d';if(sel){$('#sScale').value=Math.round(sel.s*100);$('#sRot').value=sel.r}
  $('#tagB').hidden=$('#tagA').hidden=$('#handle').hidden=mode==='3d'||!cur.length;stage.style.setProperty('--cmp',(cur.length?cmp:0)+'%');
  if(mode==='3d'&&T)build3D()}
 function tryOn(g,quiet){const slot=slotOf(g);cur=cur.filter(l=>l.slot!==slot&&!(slot==='dress'&&(l.slot==='top'||l.slot==='bottom'))&&!((slot==='top'||slot==='bottom')&&l.slot==='dress'));const b=BOX[slot];const l={g,slot,x:b[0],y:b[1],w:b[2],h:b[3],s:1,r:0};
@@ -749,13 +749,14 @@ function renderChat(){const b=$('#chatBody');if(!b)return;b.innerHTML=chat.lengt
 async function toB64(src,max,flat){const im=await loadImg(src);const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');if(flat){x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9).split(',')[1]}
 let GC=null;
 /* Giysi boyuna göre giydirme alanı: model yalnız üst giyim bildiği için elbise, alt ve uzun parçalarda alanı biz çiziyoruz */
-function garmentPlan(g){const n=trn(g.name||''),s=slotOf(g);const L=(m)=>/maxi|uzun|long|bilek/.test(n)?m[2]:/midi|diz alti/.test(n)?m[1]:/mini|kisa|sort/.test(n)?m[0]:m[3];
+function garmentPlan(g){const n=trn(g.name||''),s=slotOf(g);if(s==='shoe')return{feet:1,d:/bot|cizme|boot/.test(n)?'boots':'shoes'};const L=(m)=>/maxi|uzun|long|bilek/.test(n)?m[2]:/midi|diz alti/.test(n)?m[1]:/mini|kisa|sort/.test(n)?m[0]:m[3];
  if(s==='dress'){if(/tulum|jumpsuit/.test(n))return{up:1,low:.94,legs:1,d:'jumpsuit'};return{up:1,low:L([.6,.8,.92,.7]),d:'dress'}}
  if(s==='bottom'){if(/etek|skirt/.test(n))return{up:0,low:L([.6,.8,.92,.7]),d:'skirt'};if(/sort|short/.test(n))return{up:0,low:.6,legs:1,d:'shorts'};return{up:0,low:.95,legs:1,d:'pants'}}
  if(s==='outer')return{up:1,low:/kaban|trenc|uzun|palto|coat/.test(n)?.76:.54,d:'jacket'};
  if(s==='top'&&/uzun|tunik|oversize|long/.test(n)&&!/uzun kol/.test(n))return{up:1,low:.6,d:'long top'};
  return null}
 function maskFor(W,H,p){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,W,H);x.fillStyle='#fff';const cx=W/2,P=(a,b)=>[cx+a*W,b*H];const poly=pts=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()};
+ if(p.feet){poly([P(-.2,/boot/.test(p.d)?.74:.875),P(.2,/boot/.test(p.d)?.74:.875),P(.21,.995),P(-.21,.995)]);return c}
  if(p.up)poly([P(-.13,.135),P(.13,.135),P(.31,.2),P(.34,.47),P(.22,.47),P(.23,.5),P(-.23,.5),P(-.22,.47),P(-.34,.47),P(-.31,.2)]);
  const top=p.up?.45:.42,hw=p.legs?.25:.24+Math.min(.08,(p.low-.5)*.12);poly([P(-.23,top),P(.23,top),P(hw,p.low),P(-hw,p.low)]);return c}
 async function hfBrowser(person,garment,desc,g){if(!GC)GC=await import('./lib/gradio-client.js');const c=await GC.Client.connect('yisol/IDM-VTON');const b=s=>fetch('data:image/jpeg;base64,'+s).then(r=>r.blob());
@@ -771,10 +772,13 @@ async function realTry(){if(RT)return;RT=true;try{await realTry1()}finally{RT=fa
 async function realTry1(){const p=ST.profile;NOAUTO.delete(vtoKey(cur.filter(l=>l.g.img).map(l=>l.g.id)));if(!basePhoto()){toast('Önce boy fotoğrafını ekle ya da hazır bir model seç');openNewModel();return}
  const gs=cur.filter(l=>l.g.img&&safeImg(l.g.img)).sort((a,b)=>['bottom','shoe','dress','top','outer','acc'].indexOf(a.slot)-['bottom','shoe','dress','top','outer','acc'].indexOf(b.slot));
  if(!gs.length){toast('Gerçekçi giydirme için ürünün gerçek fotoğrafı lazım. Linki yapıştırıp ürün fotoğrafını ekle.');return}
-  if(mode==='3d')setMode('photo');const busy=$('#busy');busy.hidden=false;let person;try{person=await toB64(basePhoto(),1024)}catch(e){busy.hidden=true;toast('Fotoğrafın açılamadı');return}
- let engine='';try{for(let i=0;i<gs.length;i++){busy.textContent=`Mankene giydiriliyor${gs.length>1?` (${i+1}/${gs.length})`:''}… 20-60 saniye sürebilir`;const garment=await toB64(safeImg(gs[i].g.img),1024,true);
-   if(p.tryonUrl){const r=await fetch(p.tryonUrl+'/tryon',{method:'POST',headers:{'content-type':'application/json','x-app-key':p.tryonKey||''},body:JSON.stringify({person,garment,description:gs[i].g.name})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||'Sunucu cevap vermedi');person=j.image;engine=j.engine}
-   else{person=await hfBrowser(person,garment,gs[i].g.name,gs[i].g);engine='hf'}}
+  if(mode==='3d')setMode('photo');const busy=$('#busy');busy.hidden=false;let person,todo=gs.filter(l=>l.slot!=='acc');
+  const bm=BUILTIN.find(m=>m.id===p.activeModel);const done=ids=>{const c=vtoGet(ids);if(c)return c;const k=ids.length===1&&bm?bm.k+'_'+ids[0]:'';const it=ids.length===1&&gs.find(l=>l.g.id===ids[0]);const pk=it?(it.g.pid||it.g.id):'';return bm&&pk&&PRE.has(bm.k+'_'+pk)?'real/r_'+bm.k+'_'+pk+'.jpg':''};
+  let from='';if(todo.length>1){const nw=cur[cur.length-1]&&cur[cur.length-1].g.id;const order=[...todo].sort((a,b)=>(b.g.id===nw)-(a.g.id===nw));for(const k of order){const rest=gs.filter(l=>l!==k).map(l=>l.g.id);const c=done(rest);if(c){from=c;todo=[k];break}}}
+  try{person=await toB64(from||basePhoto(),1024)}catch(e){busy.hidden=true;toast('Fotoğrafın açılamadı');return}
+ let engine='';try{for(let i=0;i<todo.length;i++){busy.textContent=`Mankene giydiriliyor${todo.length>1?` (${i+1}/${todo.length})`:''}… 20-60 saniye sürebilir`;const garment=await toB64(safeImg(todo[i].g.img),1024,true);
+   if(p.tryonUrl){const r=await fetch(p.tryonUrl+'/tryon',{method:'POST',headers:{'content-type':'application/json','x-app-key':p.tryonKey||''},body:JSON.stringify({person,garment,description:todo[i].g.name})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||'Sunucu cevap vermedi');person=j.image;engine=j.engine}
+   else{person=await hfBrowser(person,garment,todo[i].g.name,todo[i].g);engine='hf'}}
   const blob=await (await fetch('data:image/png;base64,'+person)).blob();const url=await storeImg(blob);REAL={url,ids:gs.map(l=>l.g.id)};if(/^data:/.test(url))vtoSet(REAL.ids,url);cmp=50;renderLayers();
   for(const l of gs){const tr=ST.tries.find(x=>x.g.id===l.g.id);if(tr)await put({...tr,snap:url,real:true})}toast(engine==='google'?'Hazır':'Hazır (ücretsiz model)')}
  catch(e){const m=String(e&&(e.message||e))||'';NOAUTO.add(vtoKey(gs.map(l=>l.g.id)));if(REAL&&REAL.pending)REAL={...REAL,pending:0,failed:1};renderBase();toast(/quota|ZeroGPU|exceeded/i.test(m)?'Bugünkü ücretsiz giydirme hakkın doldu, yarın yenilenir.':/Failed to fetch|NetworkError|Load failed|Content Security/i.test(m)?'Gerçekçi giydirme bu önizlemede çalışmıyor. busragunes0.github.io/snnl sitesinde ya da uygulamada dene.':'Giydirme şu an yapılamadı, biraz sonra tekrar dene.');console.warn(m)}
