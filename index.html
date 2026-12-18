@@ -521,8 +521,8 @@ function pickFile(){return new Promise(res=>{const f=$('#fileIn');f.value='';f.o
 function parseLink(u){let url;try{url=new URL(u.trim())}catch(e){return null}if(!/^https?:$/.test(url.protocol))return null;const host=url.hostname.replace(/^www\.|^m\./,'');let store=host.split('.')[0];for(const[k,v]of Object.entries(SHOPS))if(host.includes(v.split('.')[0]))store=k;if(store===host.split('.')[0])store=store.charAt(0).toUpperCase()+store.slice(1);
  const segs=url.pathname.split('/').map(s=>decodeURIComponent(s)).filter(s=>/[a-zçğıöşü]{3}/i.test(s));let slug=segs.sort((a,b)=>b.length-a.length)[0]||'';slug=slug.replace(/\.html?$/,'').replace(/-p-\d+.*$/,'').replace(/[-_+]/g,' ').replace(/\b[a-z]*\d[\w]*\b/gi,'').replace(/\s+/g,' ').trim();
  const name=slug?slug.split(' ').slice(0,6).map(w=>w.charAt(0).toLocaleUpperCase('tr')+w.slice(1)).join(' '):'Yeni ürün';const low=(slug+' '+url.pathname).toLocaleLowerCase('tr');
- let cat='Üst',type='tee';const R=[[/elbise|dress|tulum/,'Elbise','dress'],[/etek|skirt/,'Alt','skirt'],[/pantolon|jean|şort|sort|tayt|pants|trouser|eşofman/,'Alt','pants'],[/ceket|mont|kaban|trenç|trenc|blazer|jacket|coat|hırka|hirka|yelek/,'Dış giyim','jacket'],[/ayakkab|bot|sneaker|topuk|sandalet|çizme|cizme|loafer|shoe/,'Ayakkabı','shoe'],[/çanta|canta|kolye|şapka|sapka|bag|küpe|kemer|atkı/,'Aksesuar','bag'],[/gömlek|gomlek|shirt|bluz/,'Üst','shirt'],[/kazak|triko|sweat|süveter/,'Üst','sweater']];
- for(const[re,c,t]of R)if(re.test(low)){cat=c;type=t;break}return{link:url.href,store,name,cat,type}}
+ let cat='Üst',type='tee';const R=[[/elbise|dress|tulum/,'Elbise','dress'],[/etek|skirt/,'Alt','skirt'],[/pantolon|jean|şort|sort|tayt|pants|trouser|eşofman/,'Alt','pants'],[/ceket|mont|kaban|trenç|trenc|blazer|jacket|coat|hırka|hirka|yelek/,'Dış giyim','jacket'],[/ayakkab|bot|sneaker|topuk|sandalet|çizme|cizme|loafer|shoe/,'Ayakkabı','shoe'],[/çanta|canta|kolye|şapka|sapka|bag|küpe|kemer|atkı|atki|gözlük|gozluk|bere|balaklava|şal\b|eldiven|bone|kep\b|cüzdan/,'Aksesuar','bag'],[/gömlek|gomlek|shirt|bluz/,'Üst','shirt'],[/kazak|triko|sweat|süveter/,'Üst','sweater']];
+ let sure=0;for(const[re,c,t]of R)if(re.test(low)){cat=c;type=t;sure=1;break}return{link:url.href,store,name,cat,type,sure}}
 
 /* ---------- capabilities ---------- */
 (async()=>{if(!window.claude||!claude.use)return;
@@ -830,7 +830,7 @@ async function realTry1(){const p=ST.profile;NOAUTO.delete(vtoKey(cur.filter(l=>
   const bm=BUILTIN.find(m=>m.id===p.activeModel);const done=ids=>{const c=vtoGet(ids);if(c)return c;const k=ids.length===1&&bm?bm.k+'_'+ids[0]:'';const it=ids.length===1&&gs.find(l=>l.g.id===ids[0]);const pk=it?(it.g.pid||it.g.id):'';return bm&&pk&&PRE.has(bm.k+'_'+pk)?'real/r_'+bm.k+'_'+pk+'.jpg':''};
   let from='';if(todo.length>1){const nw=cur[cur.length-1]&&cur[cur.length-1].g.id;const order=[...todo].sort((a,b)=>(b.g.id===nw)-(a.g.id===nw));for(const k of order){const rest=gs.filter(l=>l!==k).map(l=>l.g.id);const c=done(rest);if(c){from=c;todo=[k];break}}}
   try{person=await toB64(from||basePhoto(),1024)}catch(e){busy.hidden=true;toast('Fotoğrafın açılamadı');return}
- let engine='';try{for(let i=0;i<todo.length;i++){busy.textContent=`Mankene giydiriliyor${todo.length>1?` (${i+1}/${todo.length})`:''}… 20-60 saniye sürebilir`;const garment=await toB64(safeImg(todo[i].g.img),1024,true);
+ let engine='';try{for(let i=0;i<todo.length;i++){busy.textContent=`Mankene giydiriliyor${todo.length>1?` (${i+1}/${todo.length})`:''}… 20-60 saniye sürebilir`;const garment=await toB64(safeImg(todo[i].g.vimg||todo[i].g.img)||safeImg(todo[i].g.img),1024,true);
    if(p.tryonUrl){const r=await fetch(p.tryonUrl+'/tryon',{method:'POST',headers:{'content-type':'application/json','x-app-key':p.tryonKey||''},body:JSON.stringify({person,garment,description:todo[i].g.name})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||'Sunucu cevap vermedi');person=j.image;engine=j.engine}
    else{person=await hfBrowser(person,garment,todo[i].g.name,todo[i].g);engine='hf'}}
   const blob=await (await fetch('data:image/png;base64,'+person)).blob();const url=await storeImg(blob);REAL={url,ids:gs.map(l=>l.g.id)};if(/^data:/.test(url))vtoSet(REAL.ids,url);cmp=50;renderLayers();
@@ -840,7 +840,26 @@ async function realTry1(){const p=ST.profile;NOAUTO.delete(vtoKey(cur.filter(l=>
 
 async function garmentFromUrl(f){const r=await fetch(imgUrl(f.image));if(!r.ok)throw new Error('Ürün fotoğrafı alınamadı');const bl=await r.blob();const c=await blobToCanvas(bl,900);const out=await toBlob(c,'image/jpeg',.9);
  return{id:'g'+(f.id||nid()),name:f.name,store:f.store,cat:f.cat&&CATS.includes(f.cat)?f.cat:parseLink(f.url||'https://x.com/')?.cat||'Üst',type:DEFTYPE[f.cat]||'tee',price:+f.price||0,link:f.url,color:avgColor(c),ar:+(c.width/c.height).toFixed(3),img:await storeImg(out)}}
-async function linkFlow(v){if(!SRV()){openAdd({target:'try',link:v});return}toast('Ürün bilgisi alınıyor…');try{const r=await fetch(SRV()+'/product?k='+SK()+'&url='+encodeURIComponent(v));const j=await r.json();if(!r.ok)throw new Error(j.error);let blob=null;if(j.image){const ir=await fetch(imgUrl(j.image));if(ir.ok)blob=await ir.blob()}const pl=parseLink(v);openAdd({target:'try',link:v,name:j.name,store:j.store,price:Math.round(j.price)||'',cat:pl&&pl.cat,blob})}catch(e){toast('Linkten otomatik okunamadı, fotoğrafı sen ekleyebilirsin');openAdd({target:'try',link:v})}}
+function catHit(v){const codes=(v.match(/\d{6,}/g)||[]).map(c=>c.replace(/^0+/,''));if(!codes.length)return null;return FEED.find(f=>f.url&&f.img&&(f.url.match(/\d{6,}/g)||[]).some(c=>codes.includes(c.replace(/^0+/,''))))||null}
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+const BADNAME=/access denied|denied|robot|captcha|just a moment|attention required|bot |forbidden|error|^zara$|404/i;
+function pageMeta(html,base){const d=new DOMParser().parseFromString(html,'text/html');const q=s=>{const e=d.querySelector(s);return e&&e.getAttribute('content')};let image=q('meta[property="og:image"]')||q('meta[name="og:image"]')||q('meta[name="twitter:image"]')||'';let name=q('meta[property="og:title"]')||(d.title||'');let price=+(q('meta[property="product:price:amount"]')||q('meta[property="og:price:amount"]')||0)||0;
+ for(const sc of d.querySelectorAll('script[type="application/ld+json"]')){try{const j=JSON.parse(sc.textContent);for(const o of[].concat(j['@graph']||j)){if(!o||!/Product/.test([].concat(o['@type']).join(' ')))continue;let im=[].concat(o.image||[])[0];if(im&&typeof im==='object')im=im.url||im.contentUrl;if(im)image=image||im;if(o.name)name=o.name;const of=[].concat(o.offers||[])[0];if(of&&!price)price=+(of.price||of.lowPrice||0)||0}}catch(e){}}
+ if(!image)return null;try{image=new URL(image,base).href}catch(e){return null}return{image,name:String(name||'').trim(),price}}
+async function linkMeta(u){const C=window.Capacitor;
+ if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.CapacitorHttp){try{const r=await tmo(C.Plugins.CapacitorHttp.get({url:u,headers:{'Accept-Language':'tr-TR,tr;q=0.9'}}),12000);if(r&&r.status===200&&typeof r.data==='string'){const m=pageMeta(r.data,u);if(m)return m}}catch(e){}}
+ try{const r=await tmo(fetch('https://api.microlink.io/?url='+encodeURIComponent(u)),15000);const j=await r.json();const d=j&&j.data;if(j&&j.status==='success'&&d&&d.image&&d.image.url&&!/logo|favicon|placeholder|sprite/i.test(d.image.url)&&!BADNAME.test(d.title||''))return{image:d.image.url,name:d.title||'',price:0}}catch(e){}
+ try{const r=await tmo(fetch('https://r.jina.ai/'+u,{headers:{'X-Return-Format':'html'}}),20000);if(r.ok){const m=pageMeta(await r.text(),u);if(m&&!BADNAME.test(m.name))return m}}catch(e){}
+ return null}
+async function grabImg(u){for(const src of[u,'https://wsrv.nl/?url='+encodeURIComponent(u)+'&w=1100&output=jpg']){try{const r=await tmo(fetch(src),15000);if(!r.ok)continue;const b=await r.blob();if(/^image\//.test(b.type)&&b.size>3000)return b}catch(e){}}return null}
+async function linkFlow(v){const pl=parseLink(v);if(!pl){toast('Geçerli bir ürün linki yapıştır');return}
+ const hit=catHit(v);if(hit){tryOn({...hit});toast('Bu ürün katalogda var, seçtiğin mankene giydiriliyor');return}
+ if(!SRV()){const busy=$('#busy');busy.hidden=false;busy.textContent='Ürün sayfası okunuyor, fotoğraf alınıyor…';let m=null,blob=null;try{m=await linkMeta(v);if(m)blob=await grabImg(m.image)}catch(e){}busy.hidden=true;
+  if(!blob){openAdd({target:'try',link:v,miss:1});return}
+  const nm=m.name&&!BADNAME.test(m.name)?m.name.replace(/\s*[|–-]\s*(zara|bershka|stradivarius|h&m|lc waikiki|trendyol|mango|pull&bear|koton|defacto)[^|]*$/i,'').trim():'';const name=(nm||pl.name).slice(0,80);const p2=nm?parseLink('https://x.invalid/'+encodeURIComponent(nm.toLocaleLowerCase('tr').replace(/\s+/g,'-'))):null;const sure=pl.sure||(p2&&p2.sure);const cat=pl.sure?pl.cat:(p2&&p2.sure?p2.cat:pl.cat);
+  if(!sure){openAdd({target:'try',link:v,name,price:Math.round(m.price)||'',cat,blob,nocut:1});return}
+  try{const c=await blobToCanvas(blob,1000);const out=await toBlob(c,'image/jpeg',.9);const gg={id:'g'+nid(),name,store:pl.store,cat,type:(p2&&p2.sure?p2.type:pl.type)||DEFTYPE[cat],price:Math.round(m.price)||0,link:pl.link,color:avgColor(c),ar:+(c.width/c.height).toFixed(3),img:await storeImg(out)};tryOn(gg);toast(name+' seçtiğin mankene giydiriliyor')}catch(e){openAdd({target:'try',link:v,miss:1})}return}
+ toast('Ürün bilgisi alınıyor…');try{const r=await fetch(SRV()+'/product?k='+SK()+'&url='+encodeURIComponent(v));const j=await r.json();if(!r.ok)throw new Error(j.error);let blob=null;if(j.image){const ir=await fetch(imgUrl(j.image));if(ir.ok)blob=await ir.blob()}openAdd({target:'try',link:v,name:j.name,store:j.store,price:Math.round(j.price)||'',cat:pl.cat,blob})}catch(e){toast('Linkten otomatik okunamadı, fotoğrafı sen ekleyebilirsin');openAdd({target:'try',link:v})}}
 
 /* ---------- modal ---------- */
 function showModal(html){const m=$('#modal');m.innerHTML=`<div class="scrim" data-act="scrim">${html}</div>`;document.body.style.overflow='hidden'}
@@ -851,21 +870,23 @@ const X=`<button class="x" data-act="closeModal" aria-label="Kapat"><svg viewBox
 let addImg=null;
 function openAdd(o){addImg=null;const p=o.link?parseLink(o.link):null;const g={...(p||{name:'',store:'',cat:'Üst',type:'tee'})};if(o.name)g.name=o.name;if(o.store)g.store=o.store;if(o.cat)g.cat=o.cat;
  showModal(`<div class="sheet" role="dialog" aria-label="Ürün ekle"><header><h3>${o.target==='try'?'Kabinde dene':'Dolabıma ekle'}</h3>${X}</header><form class="body" id="addForm">
+ ${o.miss?`<p class="note" style="margin:0;color:var(--ink)"><b>Mağaza ürün fotoğrafını otomatik vermedi.</b> Ürün sayfasında fotoğrafa basılı tut, “Resmi kopyala” de, sonra aşağıdaki <b>Panodan yapıştır</b>a dokun. Fotoğraf eklenince ürün seçtiğin mankene gerçekçi giydirilir.</p>`:''}
  <div class="drop" id="addDrop" tabindex="0">Ürün fotoğrafını seç ya da kopyalayıp buraya yapıştır (Ctrl+V)</div>
- <label class="row" style="flex-wrap:nowrap;color:var(--ink)"><input type="checkbox" id="aCut" checked style="width:auto"> Arka planı temizle</label>
+ <div class="row"><button type="button" class="btn sm" id="aClip">Panodan yapıştır</button></div>
+ <label class="row" style="flex-wrap:nowrap;color:var(--ink)"><input type="checkbox" id="aCut" ${o.nocut?'':'checked'} style="width:auto"> Arka planı temizle</label>
  <div class="row ai"><button type="button" class="btn sm" id="aiTag" hidden>Fotoğraftan tanı</button></div>
  <label>Ürün linki <input id="aLink" type="url" value="${esc(g.link||'')}" placeholder="https://…"></label>
  <label>Ürün adı <input id="aName" value="${esc(g.name)}" required></label>
  <div class="grid2"><label>Kategori <select id="aCat">${CATS.map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select></label><label>Fiyat (₺) <input id="aPrice" type="number" min="0" inputmode="decimal" value="${o.price||''}"></label></div>
  <div class="grid2"><label>Mağaza <input id="aStore" value="${esc(g.store)}"></label><label>Renk <input id="aColor" type="color" value="#5a1a2b" style="height:46px;padding:4px"></label></div>
  ${o.target==='wardrobe'?`<label class="row" style="flex-wrap:nowrap;color:var(--ink)"><input type="checkbox" id="aSpent" style="width:auto"> Bu ay aldım, harcamalarıma ekle</label>`:''}
- <p class="note" style="margin:0">Ürün fotoğrafı otomatik gelmediyse görseli kopyalayıp buraya yapıştırabilirsin. Fotoğraf eklemezsen seçtiğin renkte temsili bir çizimle denersin.</p>
+ <p class="note" style="margin:0">Gerçekçi giydirme için ürünün fotoğrafı gerekir. Fotoğraf eklemezsen yalnızca seçtiğin renkte temsili bir çizim görürsün.</p>
  </form><footer><button class="btn pri" form="addForm" type="submit">${o.target==='try'?'Üzerimde göster':'Dolabıma ekle'}</button></footer></div>`);
  const drop=$('#addDrop');drop.onclick=async()=>{const f=await pickFile();if(f)setAddImg(f)};drop.onkeydown=e=>{if(e.key==='Enter'){drop.click()}};
- $('#aiTag').onclick=aiTag;
+ $('#aiTag').onclick=aiTag;$('#aClip').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.read)throw 0;for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(t){setAddImg(await it.getType(t));return}}toast('Panoda fotoğraf yok. Ürün fotoğrafına basılı tutup “Resmi kopyala” de.')}catch(e){toast('Panoya erişilemedi. Fotoğrafı kaydedip yukarıdan seçebilirsin.')}};
  $('#addForm').onsubmit=async e=>{e.preventDefault();const btn=$('footer .btn.pri');btn.disabled=true;btn.textContent='Hazırlanıyor…';const cat=$('#aCat').value;
   const gg={id:'g'+nid(),name:$('#aName').value.trim()||'Yeni ürün',store:$('#aStore').value.trim(),cat,type:(p&&p.cat===cat)?p.type:DEFTYPE[cat],price:+$('#aPrice').value||0,link:/^https:\/\//.test($('#aLink').value)?$('#aLink').value.trim():'',color:$('#aColor').value};
-  if(addImg){let c=addImg.c;if($('#aCut').checked)c=cutBg(c);gg.color=avgColor(c);gg.ar=+(c.width/c.height).toFixed(3);const bl=await toBlob(c,'image/png');gg.img=await storeImg(bl)}
+  if(addImg){let c=addImg.c;const cut=$('#aCut').checked;if(cut)c=cutBg(c);gg.color=avgColor(c);gg.ar=+(c.width/c.height).toFixed(3);const bl=await toBlob(c,'image/png');gg.img=await storeImg(bl);if(cut)gg.vimg=await storeImg(await toBlob(addImg.c,'image/jpeg',.92))}else if(o.target==='try')toast('Fotoğrafsız ürün temsili çizimle gösteriliyor. Gerçekçi giydirme için fotoğraf ekle.')
   closeModal();if(o.target==='try')tryOn(gg);else{const it={id:'i'+nid(),kind:'item',g:gg,date:today(),wears:0,price:gg.price};await put(it);if(window._aSpent&&gg.price){await put({id:'e'+nid(),kind:'exp',amount:gg.price,cat:gg.cat,date:today(),title:gg.name,store:gg.store})}window._aSpent=false;toast('Dolabına eklendi');renderDolap();renderFin()}};
  const sp=$('#aSpent');if(sp)sp.onchange=()=>{window._aSpent=sp.checked};window._aSpent=false;
  if(o.blob){$('#aCut').checked=false;setAddImg(o.blob)}if(o.autoPick)drop.click()}
