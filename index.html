@@ -748,9 +748,22 @@ function renderChat(){const b=$('#chatBody');if(!b)return;b.innerHTML=chat.lengt
 /* ---------- realistic try-on ---------- */
 async function toB64(src,max,flat){const im=await loadImg(src);const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');if(flat){x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9).split(',')[1]}
 let GC=null;
-async function hfBrowser(person,garment,desc){if(!GC)GC=await import('./lib/gradio-client.js');const c=await GC.Client.connect('yisol/IDM-VTON');const b=s=>fetch('data:image/jpeg;base64,'+s).then(r=>r.blob());
- const res=await c.predict('/tryon',[{background:GC.handle_file(await b(person)),layers:[],composite:null},GC.handle_file(await b(garment)),desc||'a garment',true,true,30,42]);
- const o=res.data&&res.data[0];const u=o&&(o.url||o.path);if(!u)throw new Error('Giydirme sonucu boş döndü');const bl=await (await fetch(u)).blob();return (await b2url(bl)).split(',')[1]}
+/* Giysi boyuna göre giydirme alanı: model yalnız üst giyim bildiği için elbise, alt ve uzun parçalarda alanı biz çiziyoruz */
+function garmentPlan(g){const n=trn(g.name||''),s=slotOf(g);const L=(m)=>/maxi|uzun|long|bilek/.test(n)?m[2]:/midi|diz alti/.test(n)?m[1]:/mini|kisa|sort/.test(n)?m[0]:m[3];
+ if(s==='dress'){if(/tulum|jumpsuit/.test(n))return{up:1,low:.94,legs:1,d:'jumpsuit'};return{up:1,low:L([.6,.8,.92,.7]),d:'dress'}}
+ if(s==='bottom'){if(/etek|skirt/.test(n))return{up:0,low:L([.6,.8,.92,.7]),d:'skirt'};if(/sort|short/.test(n))return{up:0,low:.6,legs:1,d:'shorts'};return{up:0,low:.95,legs:1,d:'pants'}}
+ if(s==='outer')return{up:1,low:/kaban|trenc|uzun|palto|coat/.test(n)?.76:.54,d:'jacket'};
+ if(s==='top'&&/uzun|tunik|oversize|long/.test(n)&&!/uzun kol/.test(n))return{up:1,low:.6,d:'long top'};
+ return null}
+function maskFor(W,H,p){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,W,H);x.fillStyle='#fff';const cx=W/2,P=(a,b)=>[cx+a*W,b*H];const poly=pts=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()};
+ if(p.up)poly([P(-.13,.135),P(.13,.135),P(.31,.2),P(.34,.47),P(.22,.47),P(.23,.5),P(-.23,.5),P(-.22,.47),P(-.34,.47),P(-.31,.2)]);
+ const top=p.up?.45:.42,hw=p.legs?.25:.24+Math.min(.08,(p.low-.5)*.12);poly([P(-.23,top),P(.23,top),P(hw,p.low),P(-hw,p.low)]);return c}
+async function hfBrowser(person,garment,desc,g){if(!GC)GC=await import('./lib/gradio-client.js');const c=await GC.Client.connect('yisol/IDM-VTON');const b=s=>fetch('data:image/jpeg;base64,'+s).then(r=>r.blob());
+ const plan=g?garmentPlan(g):null;let pim=null,layers=[];if(plan){pim=await loadImg('data:image/jpeg;base64,'+person);const mk=maskFor(pim.width,pim.height,plan);layers=[GC.handle_file(await new Promise(r=>mk.toBlob(r,'image/png')))]}
+ const res=await c.predict('/tryon',[{background:GC.handle_file(await b(person)),layers,composite:null},GC.handle_file(await b(garment)),(plan?plan.d+', ':'')+(desc||'a garment'),!plan,!plan,30,42]);
+ const o=res.data&&res.data[0];const u=o&&(o.url||o.path);if(!u)throw new Error('Giydirme sonucu boş döndü');const bl=await (await fetch(u)).blob();
+ if(plan){const ri=await loadImg(await b2url(bl));const cv=document.createElement('canvas');cv.width=pim.width;cv.height=pim.height;cv.getContext('2d').drawImage(ri,0,0,pim.width,pim.height);return cv.toDataURL('image/jpeg',.92).split(',')[1]}
+ return (await b2url(bl)).split(',')[1]}
 const VK='aynam-vto';const vtoKey=ids=>(ST.profile.activeModel||'me')+'|'+ids.slice().sort().join(',');
 function vtoGet(ids){try{return (JSON.parse(localStorage.getItem(VK)||'{}'))[vtoKey(ids)]||''}catch(e){return''}}
 function vtoSet(ids,url){try{const o=JSON.parse(localStorage.getItem(VK)||'{}');o[vtoKey(ids)]=url;const ks=Object.keys(o);while(ks.length>6)delete o[ks.shift()];localStorage.setItem(VK,JSON.stringify(o))}catch(e){}}
@@ -761,7 +774,7 @@ async function realTry1(){const p=ST.profile;NOAUTO.delete(vtoKey(cur.filter(l=>
   if(mode==='3d')setMode('photo');const busy=$('#busy');busy.hidden=false;let person;try{person=await toB64(basePhoto(),1024)}catch(e){busy.hidden=true;toast('Fotoğrafın açılamadı');return}
  let engine='';try{for(let i=0;i<gs.length;i++){busy.textContent=`Mankene giydiriliyor${gs.length>1?` (${i+1}/${gs.length})`:''}… 20-60 saniye sürebilir`;const garment=await toB64(safeImg(gs[i].g.img),1024,true);
    if(p.tryonUrl){const r=await fetch(p.tryonUrl+'/tryon',{method:'POST',headers:{'content-type':'application/json','x-app-key':p.tryonKey||''},body:JSON.stringify({person,garment,description:gs[i].g.name})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.image)throw new Error(j.error||'Sunucu cevap vermedi');person=j.image;engine=j.engine}
-   else{person=await hfBrowser(person,garment,gs[i].g.name);engine='hf'}}
+   else{person=await hfBrowser(person,garment,gs[i].g.name,gs[i].g);engine='hf'}}
   const blob=await (await fetch('data:image/png;base64,'+person)).blob();const url=await storeImg(blob);REAL={url,ids:gs.map(l=>l.g.id)};if(/^data:/.test(url))vtoSet(REAL.ids,url);cmp=50;renderLayers();
   for(const l of gs){const tr=ST.tries.find(x=>x.g.id===l.g.id);if(tr)await put({...tr,snap:url,real:true})}toast(engine==='google'?'Hazır':'Hazır (ücretsiz model)')}
  catch(e){const m=String(e&&(e.message||e))||'';NOAUTO.add(vtoKey(gs.map(l=>l.g.id)));if(REAL&&REAL.pending)REAL={...REAL,pending:0,failed:1};renderBase();toast(/quota|ZeroGPU|exceeded/i.test(m)?'Bugünkü ücretsiz giydirme hakkın doldu, yarın yenilenir.':/Failed to fetch|NetworkError|Load failed|Content Security/i.test(m)?'Gerçekçi giydirme bu önizlemede çalışmıyor. busragunes0.github.io/snnl sitesinde ya da uygulamada dene.':'Giydirme şu an yapılamadı, biraz sonra tekrar dene.');console.warn(m)}
