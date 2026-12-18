@@ -764,7 +764,7 @@ async function hfBrowser(person,garment,desc,g){if(!GC)GC=await import('./lib/gr
  const o=res.data&&res.data[0];const u=o&&(o.url||o.path);if(!u)throw new Error('Giydirme sonucu boş döndü');const bl=await (await fetch(u)).blob();
  if(plan){const ri=await loadImg(await b2url(bl));const cv=document.createElement('canvas');cv.width=pim.width;cv.height=pim.height;cv.getContext('2d').drawImage(ri,0,0,pim.width,pim.height);return cv.toDataURL('image/jpeg',.92).split(',')[1]}
  return (await b2url(bl)).split(',')[1]}
-const VK='aynam-vto';const vtoKey=ids=>(ST.profile.activeModel||'me')+'|'+ids.slice().sort().join(',');
+const VK='aynam-vto2';const vtoKey=ids=>(ST.profile.activeModel||'me')+'|'+ids.slice().sort().join(',');
 function vtoGet(ids){try{return (JSON.parse(localStorage.getItem(VK)||'{}'))[vtoKey(ids)]||''}catch(e){return''}}
 function vtoSet(ids,url){try{const o=JSON.parse(localStorage.getItem(VK)||'{}');o[vtoKey(ids)]=url;const ks=Object.keys(o);while(ks.length>6)delete o[ks.shift()];localStorage.setItem(VK,JSON.stringify(o))}catch(e){}}
 async function realTry(){if(RT)return;RT=true;try{await realTry1()}finally{RT=false}}
